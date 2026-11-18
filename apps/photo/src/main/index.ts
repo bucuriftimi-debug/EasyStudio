@@ -79,7 +79,7 @@ function registerAppProtocol(): void {
 let win: BrowserWindow | null = null
 let dirty = false
 
-const IMAGE_EXT = ['png', 'jpg', 'jpeg', 'webp', 'bmp', 'gif', 'avif', 'psd']
+const IMAGE_EXT = ['png', 'jpg', 'jpeg', 'webp', 'bmp', 'gif', 'avif', 'heic', 'heif', 'psd']
 const PROJECT_EXT = 'esp'
 
 type OpenKind = 'image' | 'project' | 'any'

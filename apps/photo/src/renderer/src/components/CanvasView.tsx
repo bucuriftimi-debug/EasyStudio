@@ -7,6 +7,7 @@ import { buildScene, setRenderer, syncSources } from '../gpuHost'
 import * as A from '../state/actions'
 import * as paint from '../state/paint'
 import * as AI from '../state/ai'
+import { healStroke, redEyeAt } from '../state/heal'
 import { activeLayer, updateLayer } from '../state/docOps'
 import { beginGesture, endGesture, fitView, getDoc, live, useEditor, zoomTo } from '../state/store'
 import type { PhotoDoc, SelOp } from '../state/types'
@@ -55,7 +56,7 @@ function topLayerAt(doc: PhotoDoc, p: Vec2): string | null {
   return null
 }
 
-const BRUSH_TOOLS = new Set(['brush', 'eraser', 'clone', 'magic'])
+const BRUSH_TOOLS = new Set(['brush', 'eraser', 'clone', 'magic', 'heal'])
 
 function selOpFrom(e: React.PointerEvent): SelOp {
   if (e.shiftKey && e.altKey) return 'int'
@@ -237,6 +238,11 @@ export function CanvasView() {
         drag.current = { kind: 'erase', pts: [m] }
         setDraft({ kind: 'erase', pts: [m], size: s.settings.magicSize })
         return
+      case 'heal':
+        if (s.settings.healMode === 'redeye') return redEyeAt(m, s.settings.healSize)
+        drag.current = { kind: 'erase', pts: [m] }
+        setDraft({ kind: 'erase', pts: [m], size: s.settings.healSize })
+        return
       case 'fill':
         if (s.settings.fillKind === 'bucket') paint.bucketFill(m)
         else if (paint.beginGradient(m)) {
@@ -334,7 +340,7 @@ export function CanvasView() {
         const last = d.pts[d.pts.length - 1]
         if (Math.hypot(last.x - m.x, last.y - m.y) * s.view.zoom > 2) {
           d.pts.push(m)
-          setDraft({ kind: 'erase', pts: [...d.pts], size: s.settings.magicSize })
+          setDraft({ kind: 'erase', pts: [...d.pts], size: s.tool === 'heal' ? s.settings.healSize : s.settings.magicSize })
         }
         break
       }
@@ -411,7 +417,8 @@ export function CanvasView() {
         paint.endStroke()
         break
       case 'erase':
-        void AI.eraseObject(d.pts, s.settings.magicSize)
+        if (s.tool === 'heal') healStroke(d.pts, s.settings.healSize)
+        else void AI.eraseObject(d.pts, s.settings.magicSize)
         break
       case 'gradient':
         paint.endGradient()

@@ -66,6 +66,7 @@ function onKeyDown(e: KeyboardEvent): void {
     e: () => setTool('eraser'),
     s: () => setTool('clone'),
     r: () => setTool('magic'),
+    j: () => setTool('heal'),
     g: () => (s.tool === 'fill' ? setSettings({ fillKind: s.settings.fillKind === 'bucket' ? 'gradient' : 'bucket' }) : setTool('fill')),
     t: () => setTool('text'),
     u: () => setTool('shape'),
@@ -78,8 +79,8 @@ function onKeyDown(e: KeyboardEvent): void {
   if (!e.altKey && toolKeys[k]) return toolKeys[k]()
 
   // [ and ] change the brush size of the current painting tool.
-  if ((e.key === '[' || e.key === ']') && (s.tool === 'brush' || s.tool === 'eraser' || s.tool === 'clone')) {
-    const key = `${s.tool}Size` as 'brushSize' | 'eraserSize' | 'cloneSize'
+  if ((e.key === '[' || e.key === ']') && (s.tool === 'brush' || s.tool === 'eraser' || s.tool === 'clone' || s.tool === 'heal')) {
+    const key = `${s.tool}Size` as 'brushSize' | 'eraserSize' | 'cloneSize' | 'healSize'
     const cur = s.settings[key]
     const step = Math.max(1, Math.round(cur * 0.15))
     setSettings({ [key]: Math.max(1, Math.min(500, cur + (e.key === ']' ? step : -step))) })

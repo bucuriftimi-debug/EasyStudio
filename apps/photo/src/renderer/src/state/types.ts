@@ -84,13 +84,14 @@ export interface PhotoDoc {
   activeLayerId: string | null
 }
 
-export type Tool = 'move' | 'select' | 'crop' | 'brush' | 'eraser' | 'clone' | 'magic' | 'fill' | 'text' | 'shape' | 'eyedropper' | 'hand'
+export type Tool = 'move' | 'select' | 'crop' | 'brush' | 'eraser' | 'clone' | 'magic' | 'heal' | 'fill' | 'text' | 'shape' | 'eyedropper' | 'hand'
 export type Mode = 'simple' | 'pro'
 export type Panel = 'props' | 'adjust' | 'filters' | 'layers' | 'history'
-export type DialogId = 'new' | 'resize' | 'canvas' | 'export' | 'about' | 'selmodify' | 'aisettings' | 'genfill' | 'collage' | 'batch' | 'retouch' | null
+export type DialogId = 'new' | 'resize' | 'canvas' | 'export' | 'about' | 'selmodify' | 'aisettings' | 'genfill' | 'collage' | 'batch' | 'retouch' | 'background' | null
 
 export type SelectShape = 'rect' | 'ellipse' | 'lasso' | 'wand' | 'object'
 export type FillKind = 'bucket' | 'gradient'
+export type HealMode = 'spot' | 'redeye'
 
 export interface ToolSettings {
   brushSize: number
@@ -104,6 +105,8 @@ export interface ToolSettings {
   cloneHardness: number
   cloneOpacity: number
   magicSize: number
+  healSize: number
+  healMode: HealMode
   selectShape: SelectShape
   selectOp: SelOp
   wandTolerance: number

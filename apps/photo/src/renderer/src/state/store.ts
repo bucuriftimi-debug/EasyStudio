@@ -92,6 +92,8 @@ export const DEFAULT_SETTINGS: ToolSettings = {
   cloneHardness: 50,
   cloneOpacity: 100,
   magicSize: 40,
+  healSize: 24,
+  healMode: 'spot',
   selectShape: 'rect',
   selectOp: 'replace',
   wandTolerance: 32,

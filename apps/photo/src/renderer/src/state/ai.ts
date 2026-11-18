@@ -144,19 +144,22 @@ export async function selectObjectAt(p: Vec2, op: SelOp): Promise<void> {
 
 /* ------------------------------ remove objects ------------------------------ */
 
+/** Document coordinates → pixels of a layer's bitmap. */
+export function docToLayerPixels(l: Layer, texW: number, texH: number): DOMMatrix {
+  const tr = l.transform
+  return new DOMMatrix()
+    .scale(texW / l.width, texH / l.height)
+    .translate(l.width / 2, l.height / 2)
+    .scale(1 / tr.sx, 1 / tr.sy)
+    .rotate(-tr.rot)
+    .translate(-tr.cx, -tr.cy)
+}
+
 /** Mask of a painted stroke (document coordinates) in the pixel grid of a layer. */
-function strokeMask(l: Layer, texW: number, texH: number, pts: Vec2[], size: number): OffscreenCanvas {
+export function strokeMask(l: Layer, texW: number, texH: number, pts: Vec2[], size: number): OffscreenCanvas {
   const c = new OffscreenCanvas(texW, texH)
   const ctx = c.getContext('2d')!
-  const tr = l.transform
-  ctx.setTransform(
-    new DOMMatrix()
-      .scale(texW / l.width, texH / l.height)
-      .translate(l.width / 2, l.height / 2)
-      .scale(1 / tr.sx, 1 / tr.sy)
-      .rotate(-tr.rot)
-      .translate(-tr.cx, -tr.cy)
-  )
+  ctx.setTransform(docToLayerPixels(l, texW, texH))
   ctx.strokeStyle = '#fff'
   ctx.fillStyle = '#fff'
   // A little bigger than what was painted: the model works best with some margin around the object.
@@ -175,7 +178,7 @@ function strokeMask(l: Layer, texW: number, texH: number, pts: Vec2[], size: num
   return c
 }
 
-function alphaBounds(d: Uint8ClampedArray, w: number, h: number) {
+export function alphaBounds(d: Uint8ClampedArray, w: number, h: number) {
   let minX = w
   let minY = h
   let maxX = -1

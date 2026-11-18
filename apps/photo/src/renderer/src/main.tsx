@@ -44,9 +44,12 @@ if (import.meta.env.DEV || new URLSearchParams(location.search).has('selftest'))
     import('@easystudio/license'),
     import('./state/collage'),
     import('./state/retouch'),
-    import('./state/batch')
-  ]).then(([actions, store, gpu, bitmaps, paint, project, ai, assistant, files, templates, license, collage, retouch, batch]) => {
-    ;(window as unknown as Record<string, unknown>).__es = { actions, store, gpu, bitmaps, paint, project, ai, assistant, files, templates, license, collage, retouch, batch }
+    import('./state/batch'),
+    import('./state/backdrop'),
+    import('./state/heal'),
+    import('./state/encode')
+  ]).then(([actions, store, gpu, bitmaps, paint, project, ai, assistant, files, templates, license, collage, retouch, batch, backdrop, heal, encode]) => {
+    ;(window as unknown as Record<string, unknown>).__es = { actions, store, gpu, bitmaps, paint, project, ai, assistant, files, templates, license, collage, retouch, batch, backdrop, heal, encode }
   })
 }
 

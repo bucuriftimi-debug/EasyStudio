@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Brush, Crop, Eraser, Hand, MousePointer2, PaintBucket, Pipette, RefreshCw, Shapes, SquareDashed, Stamp, Type, ArrowLeftRight, WandSparkles } from 'lucide-react'
+import { Bandage, Brush, Crop, Eraser, Hand, MousePointer2, PaintBucket, Pipette, RefreshCw, Shapes, SquareDashed, Stamp, Type, ArrowLeftRight, WandSparkles } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { ColorPicker, Popover } from '@easystudio/ui'
 import { ProBadge } from '@easystudio/license'
@@ -22,6 +22,7 @@ const TOOLS: (ToolDef | 'sep')[] = [
   { id: 'brush', icon: <Brush size={19} /> },
   { id: 'eraser', icon: <Eraser size={19} /> },
   { id: 'magic', icon: <WandSparkles size={19} /> },
+  { id: 'heal', icon: <Bandage size={19} /> },
   { id: 'clone', icon: <Stamp size={19} />, pro: true },
   { id: 'fill', icon: <PaintBucket size={19} /> },
   'sep',

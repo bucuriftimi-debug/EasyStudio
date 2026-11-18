@@ -60,7 +60,8 @@
     "shortcuts": "Scurtături de tastatură",
     "tips": "Arată sfaturile",
     "collage": "Colaj nou…",
-    "batch": "Editează mai multe poze…"
+    "batch": "Editează mai multe poze…",
+    "straighten": "Îndreaptă poza…"
   },
   "ai": {
     "menu": "AI",
@@ -81,7 +82,7 @@
     "analysing": "Se analizează poza…",
     "removingObject": "Se șterge obiectul…",
     "upscaling": "Se mărește poza… {{pct}}%",
-    "bgDone": "Fundal scos. E o mască: folosește Pensula / Radiera pe ea (Straturi → mască) ca să corectezi marginile.",
+    "bgDone": "Fundal scos. Ca să pui ceva în spatele subiectului, folosește AI → Schimbă fundalul. Pensula și Radiera corectează marginile pe mască (Straturi → mască).",
     "upscaleDone": "Poza a fost mărită la {{w}} × {{h}} px",
     "needPicture": "Selectează mai întâi un strat cu poză.",
     "tooBigToUpscale": "Poza e deja prea mare pentru asta. Încearcă 2× sau o poză mai mică.",
@@ -94,7 +95,8 @@
     "retouching": "Se retușează portretul…",
     "retouchDone": "Pielea a fost netezită. Apasă Ctrl+Z ca să anulezi sau Înainte / După ca să compari.",
     "whitenNeedsSelection": "Selectează întâi dinții: AI → Selectează un obiect (click), apoi dă click pe dinți.",
-    "whitenDone": "Dinții au fost albiți."
+    "whitenDone": "Dinții au fost albiți.",
+    "changeBg": "Schimbă fundalul…"
   },
   "assist": {
     "askMenu": "Cere AI-ului să editeze…",
@@ -243,7 +245,16 @@
     "deselect": "Deselectează",
     "selectAll": "Selectează tot",
     "invert": "Inversează",
-    "modify": "Margini…"
+    "modify": "Margini…",
+    "heal": "Retuș",
+    "healTip": "Retuș (J): scoate pete și ochi roșii",
+    "healSpot": "Pete",
+    "healRedEye": "Ochi roșii",
+    "healHint": "Dă click pe o pată sau pictează peste un mic defect",
+    "redEyeHint": "Fă cercul cât ochiul și dă click pe el",
+    "noRedEye": "N-am găsit roșu aici. Dă click chiar pe pupilă.",
+    "straighten": "Îndreaptă",
+    "straightenTip": "Rotește poza până când orizontul e drept (dublu-click: resetează)"
   },
   "colors": {
     "fg": "Culoarea principală (click ca s-o schimbi)",
@@ -264,7 +275,9 @@
     "wide": "Lat 16:9 · YouTube",
     "photo32": "Foto 3:2",
     "photo43": "Foto 4:3",
-    "a4": "Pagină A4"
+    "a4": "Pagină A4",
+    "idPhoto": "Poză de buletin / pașaport 35×45 mm",
+    "idShort": "Buletin"
   },
   "panel": {
     "props": "Editare",
@@ -471,7 +484,11 @@
     "template": "Șablon",
     "collage": "Colaj",
     "retouch": "Retușare portret",
-    "whiten": "Albire dinți"
+    "whiten": "Albire dinți",
+    "heal": "Retuș pată",
+    "redEye": "Ochi roșii reparați",
+    "straighten": "Îndreptare",
+    "background": "Fundal schimbat"
   },
   "status": {
     "size": "{{w}} × {{h}} px",
@@ -559,7 +576,8 @@
     "webpHint": "WebP — fișiere mici cu transparență, ideal pentru web.",
     "button": "Exportă",
     "done": "Exportat: {{name}}",
-    "failed": "Exportul a eșuat: {{msg}}"
+    "failed": "Exportul a eșuat: {{msg}}",
+    "pdfHint": "PDF — gata de tipărit sau de trimis ca document."
   },
   "msg": {
     "opened": "S-a deschis {{name}}",
@@ -770,7 +788,7 @@
     "clone": "Ștampila de clonare",
     "future": "Toate funcțiile Pro noi din actualizări",
     "collage": "Colaje cu 5, 6 sau 9 poze",
-    "batch": "Editezi sute de poze deodată"
+    "batch": "Editezi sute de poze deodată, inclusiv scoaterea fundalului"
   },
   "proFeature": {
     "export": "Export mai mare de {{px}} px",
@@ -779,7 +797,8 @@
     "psd": "Deschiderea fișierelor Photoshop",
     "ai": "Uneltele AI",
     "collage": "Colajele cu mai mult de 4 poze",
-    "batch": "Editarea a mai mult de {{count}} poze deodată"
+    "batch": "Editarea a mai mult de {{count}} poze deodată",
+    "batchBg": "Scoaterea fundalului la mai multe poze deodată"
   },
   "collage": {
     "title": "Colaj de poze",
@@ -840,13 +859,38 @@
     "failed": "Acestea nu au putut fi editate: {{names}}",
     "cancelled": "Oprit înainte de final.",
     "notSaved": "fișierul nu a putut fi salvat",
-    "desktopOnly": "Salvarea într-un folder merge doar în aplicația desktop."
+    "desktopOnly": "Salvarea într-un folder merge doar în aplicația desktop.",
+    "removeBg": "Scoate fundalul cu AI",
+    "bg_transparent": "Transparent",
+    "bg_white": "Alb",
+    "bg_color": "Culoare",
+    "pngForTransparent": "Pozele se salvează ca PNG, pentru că JPG și PDF nu pot păstra transparența.",
+    "watermark": "Text pe poze (opțional)",
+    "watermarkHint": "de ex. © Numele tău"
   },
   "news": {
-    "templates": "20 de șabloane noi, pe categorii: rețele sociale, miniaturi video, afaceri, felicitări și evenimente",
-    "collage": "Colaj de poze: 9 aranjamente, spațiere, colțuri rotunjite",
-    "retouch": "Retușare portrete cu AI (piele netedă) și albirea dinților",
-    "batch": "Editezi multe poze deodată: filtru, corectare automată și mărime pentru un folder întreg",
-    "trial": "Încearcă gratuit toate funcțiile Pro timp de 7 zile"
+    "background": "Schimbi fundalul: culoare, degradeu, imagine sau estompare, cu umbră și contur de autocolant",
+    "bgBatch": "Scoți fundalul la un folder întreg de poze",
+    "heal": "Unealta nouă Retuș: pete și ochi roșii, plus îndreptarea pozei la Decupare",
+    "heic": "Pozele de pe iPhone (HEIC) se deschid direct",
+    "pdf": "Export PDF, text pe poze la editarea în lot și decupare 35×45 pentru buletin"
+  },
+  "bg": {
+    "title": "Schimbă fundalul",
+    "intro": "Subiectul se decupează automat, dacă nu e decupat deja. Fundalul nou stă pe stratul lui și îl poți schimba de câte ori vrei.",
+    "none": "Transparent",
+    "color": "Culoare",
+    "gradient": "Degradeu",
+    "blur": "Estompat",
+    "image": "Imagine",
+    "blurAmount": "Cât de estompat",
+    "chooseImage": "Alege o imagine…",
+    "noImage": "Nicio imagine aleasă",
+    "addShadow": "Umbră fină sub subiect",
+    "addOutline": "Contur în jurul subiectului (autocolant)",
+    "shadow": "Umbră",
+    "outline": "Contur",
+    "apply": "Aplică",
+    "working": "Fac fundalul nou…"
   }
 }

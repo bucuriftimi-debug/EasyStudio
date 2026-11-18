@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   ArrowLeftRight,
@@ -31,8 +32,9 @@ import { CROP_RATIOS } from '@easystudio/core'
 import * as A from '../state/actions'
 import * as paint from '../state/paint'
 import * as AI from '../state/ai'
-import { setSettings, useDoc, useEditor } from '../state/store'
-import type { FillKind, SelectShape, SelOp, ShapeKind, ToolSettings } from '../state/types'
+import { straightenDoc } from '../state/docOps'
+import { beginGesture, endGesture, live, setSettings, useDoc, useEditor } from '../state/store'
+import type { FillKind, HealMode, SelectShape, SelOp, ShapeKind, ToolSettings } from '../state/types'
 
 export function ToolOptions() {
   const tool = useEditor((s) => s.tool)
@@ -50,6 +52,8 @@ export function ToolOptions() {
         return <BrushOptions tool={tool} />
       case 'magic':
         return <MagicOptions />
+      case 'heal':
+        return <HealOptions />
       case 'fill':
         return <FillOptions />
       case 'shape':
@@ -146,7 +150,7 @@ function CropOptions() {
             onClick={() => A.setCropRatio(r.id, ratioValue(r.id))}
             data-tip={t(r.label)}
           >
-            {r.id === 'free' ? t('crop.free') : r.id === 'original' ? t('crop.original') : r.id === 'a4' ? 'A4' : r.id}
+            {r.id === 'free' ? t('crop.free') : r.id === 'original' ? t('crop.original') : r.id === 'a4' ? 'A4' : r.id === '35:45' ? t('crop.idShort') : r.id}
           </button>
         ))}
       </div>
@@ -163,6 +167,7 @@ function CropOptions() {
       >
         <ArrowLeftRight size={15} />
       </Button>
+      <StraightenSlider />
       <span className="crop-size">
         {Math.round(crop.w)} × {Math.round(crop.h)}
       </span>
@@ -174,6 +179,37 @@ function CropOptions() {
         <Check size={15} /> {t('tool.apply')}
       </Button>
     </>
+  )
+}
+
+/** Turns the whole picture while cropping; "Apply" keeps it and "Cancel" takes it back. */
+function StraightenSlider() {
+  const { t } = useTranslation()
+  const [angle, setAngle] = useState(0)
+  const shown = useEditor((s) => (s.gestureBase ? angle : 0))
+  useEffect(() => () => endGesture(t('history.straighten')), [t])
+  const change = (deg: number) => {
+    beginGesture()
+    setAngle(deg)
+    live(t('history.straighten'), () => straightenDoc(useEditor.getState().gestureBase!, deg))
+  }
+  return (
+    <label className="mini-slider" data-tip={t('tool.straightenTip')}>
+      <span>{t('tool.straighten')}</span>
+      <input
+        type="range"
+        className="es-range"
+        min={-15}
+        max={15}
+        step={0.1}
+        value={shown}
+        style={{ '--fill-from': `${Math.min(50, 50 + (shown / 15) * 50)}%`, '--fill-to': `${Math.max(50, 50 + (shown / 15) * 50)}%` } as React.CSSProperties}
+        onChange={(e) => change(Number(e.target.value))}
+        onDoubleClick={() => change(0)}
+        onKeyDown={(e) => e.stopPropagation()}
+      />
+      <output className="straighten-value">{shown.toFixed(1)}°</output>
+    </label>
   )
 }
 
@@ -273,6 +309,26 @@ function MagicOptions() {
         </Button>
       )}
       <span className="hint">{t('tool.magicHint')}</span>
+    </>
+  )
+}
+
+function HealOptions() {
+  const { t } = useTranslation()
+  const size = useEditor((st) => st.settings.healSize)
+  const mode = useEditor((st) => st.settings.healMode)
+  return (
+    <>
+      <Segmented<HealMode>
+        value={mode}
+        onChange={(healMode) => setSettings({ healMode })}
+        options={[
+          { value: 'spot', label: t('tool.healSpot') },
+          { value: 'redeye', label: t('tool.healRedEye') }
+        ]}
+      />
+      <MiniSlider label={t('tool.size')} min={4} max={200} value={size} unit="px" onChange={(v) => setSettings({ healSize: v })} />
+      <span className="hint">{t(mode === 'spot' ? 'tool.healHint' : 'tool.redEyeHint')}</span>
     </>
   )
 }

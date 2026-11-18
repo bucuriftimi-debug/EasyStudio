@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { layerBounds } from '@easystudio/core'
+import * as ops from './docOps'
 import {
   addLayer,
   createDoc,
@@ -17,6 +18,24 @@ const base = () => {
   const bg = createLayer('bm1', 800, 600, 'Background')
   return createDoc('test', 800, 600, bg)
 }
+
+describe('straightenDoc', () => {
+  it('turns around the centre and leaves no empty corners', () => {
+    const doc = ops.createDoc('x', 1000, 500, ops.createLayer('b', 1000, 500, 'x'))
+    const t = ops.straightenDoc(doc, 10).layers[0].transform
+    expect(t.cx).toBeCloseTo(500)
+    expect(t.cy).toBeCloseTo(250)
+    expect(t.rot).toBeCloseTo(10)
+    const a = (10 * Math.PI) / 180
+    // The turned picture must reach every corner of the canvas.
+    for (const [x, y] of [[-500, -250], [500, -250], [-500, 250], [500, 250]]) {
+      const u = (x * Math.cos(a) + y * Math.sin(a)) / t.sx
+      const v = (-x * Math.sin(a) + y * Math.cos(a)) / t.sy
+      expect(Math.abs(u)).toBeLessThanOrEqual(500.001)
+      expect(Math.abs(v)).toBeLessThanOrEqual(250.001)
+    }
+  })
+})
 
 describe('docOps', () => {
   it('adds layers above the active one and activates them', () => {

@@ -9,6 +9,7 @@ distribution of builds made from this source code is permitted.
 
 Third-party components included in or downloaded by this software remain under their own
 licenses: Mediabunny (MPL-2.0), ONNX Runtime Web (MIT), ag-psd (MIT), React (MIT),
-Electron (MIT), fflate (MIT), zustand (MIT), i18next (MIT), lucide (ISC), the bundled fonts
+Electron (MIT), libheif and libde265 (LGPL-3.0, used through libheif-js to open HEIC photos),
+fflate (MIT), zustand (MIT), i18next (MIT), lucide (ISC), the bundled fonts
 (SIL Open Font License 1.1), and the AI models IS-Net (Apache-2.0), MobileSAM (Apache-2.0 /
 MIT), LaMa (Apache-2.0) and Real-ESRGAN (BSD-3-Clause).

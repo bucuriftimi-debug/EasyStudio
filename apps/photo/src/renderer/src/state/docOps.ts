@@ -142,6 +142,24 @@ export function flipDoc(doc: PhotoDoc, axis: 'h' | 'v'): PhotoDoc {
   return { ...doc, layers: mapTransforms(doc, (t) => flipTransform(t, doc.width, doc.height, axis)) }
 }
 
+/** Straighten: turn everything around the centre and zoom just enough to leave no empty corners. */
+export function straightenDoc(doc: PhotoDoc, deg: number): PhotoDoc {
+  const a = (deg * Math.PI) / 180
+  const cos = Math.cos(a)
+  const sin = Math.sin(a)
+  const k = Math.max(Math.abs(cos) + (Math.abs(sin) * doc.height) / doc.width, Math.abs(cos) + (Math.abs(sin) * doc.width) / doc.height)
+  const mx = doc.width / 2
+  const my = doc.height / 2
+  return {
+    ...doc,
+    layers: mapTransforms(doc, (t) => {
+      const dx = t.cx - mx
+      const dy = t.cy - my
+      return { ...t, cx: mx + k * (dx * cos - dy * sin), cy: my + k * (dx * sin + dy * cos), sx: t.sx * k, sy: t.sy * k, rot: normDeg(t.rot + deg) }
+    })
+  }
+}
+
 /** Resize the whole image (everything scales with it). */
 export function resizeDoc(doc: PhotoDoc, w: number, h: number): PhotoDoc {
   const W = Math.max(1, Math.round(w))

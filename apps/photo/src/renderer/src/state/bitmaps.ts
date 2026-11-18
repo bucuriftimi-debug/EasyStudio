@@ -87,14 +87,38 @@ export function bitmapImageData(bm: StoredBitmap): ImageData {
   return composeBitmap(bm).getContext('2d')!.getImageData(0, 0, bm.width, bm.height)
 }
 
-/** Decode an image file (PNG/JPG/WebP/…) into a premultiplied bitmap, respecting EXIF rotation. */
+/** iPhone photos (HEIC / HEIF), recognised by their content and not by the file name. */
+export function isHeic(head: Uint8Array): boolean {
+  const text = String.fromCharCode(...head.subarray(0, 32))
+  return text.slice(4, 8) === 'ftyp' && /^(hei[cxms]|hev[cxms]|mif1|msf1)/.test(text.slice(8, 12)) && !text.includes('avif')
+}
+
+// ponytail: decodes on the main thread (a second or two per photo); move to a worker if it gets in the way.
+async function decodeHeic(blob: Blob): Promise<ImageData> {
+  const mod = await import('libheif-js/wasm-bundle')
+  const libheif = mod.default ?? mod
+  const images = new libheif.HeifDecoder().decode(new Uint8Array(await blob.arrayBuffer()))
+  if (!images.length) throw new Error('Not a HEIC picture')
+  try {
+    const w = images[0].get_width()
+    const h = images[0].get_height()
+    const target = new ImageData(w, h)
+    await new Promise<void>((resolve, reject) => images[0].display(target, (done) => (done ? resolve() : reject(new Error('HEIC decoding failed')))))
+    return target
+  } finally {
+    for (const im of images) im.free()
+  }
+}
+
+/** Decode an image file (PNG/JPG/WebP/HEIC/…) into a premultiplied bitmap, respecting EXIF rotation. */
 export async function decodeImage(blob: Blob, maxSize: number): Promise<ImageBitmap> {
   const opts: ImageBitmapOptions = {
     premultiplyAlpha: 'premultiply',
     colorSpaceConversion: 'default',
     imageOrientation: 'from-image'
   }
-  let bmp = await createImageBitmap(blob, opts)
+  const heic = isHeic(new Uint8Array(await blob.slice(0, 32).arrayBuffer()))
+  let bmp = await createImageBitmap(heic ? await decodeHeic(blob) : blob, opts)
   if (Math.max(bmp.width, bmp.height) > maxSize) {
     const k = maxSize / Math.max(bmp.width, bmp.height)
     const scaled = await createImageBitmap(bmp, {

@@ -60,7 +60,8 @@
     "shortcuts": "Keyboard shortcuts",
     "tips": "Show tips",
     "collage": "New collage…",
-    "batch": "Edit many photos…"
+    "batch": "Edit many photos…",
+    "straighten": "Straighten…"
   },
   "ai": {
     "menu": "AI",
@@ -81,7 +82,7 @@
     "analysing": "Looking at the picture…",
     "removingObject": "Removing the object…",
     "upscaling": "Enlarging the picture… {{pct}}%",
-    "bgDone": "Background removed. It is a mask: use the Brush / Eraser on it (Layers → mask) to fix the edges.",
+    "bgDone": "Background removed. To put something behind the subject, use AI → Change background. The Brush and Eraser fix the edges on the mask (Layers → mask).",
     "upscaleDone": "Picture enlarged to {{w}} × {{h}} px",
     "needPicture": "Select a picture layer first.",
     "tooBigToUpscale": "This picture is already too big for that. Try 2× or a smaller picture.",
@@ -94,7 +95,8 @@
     "retouching": "Retouching the portrait…",
     "retouchDone": "Skin smoothed. Press Ctrl+Z to undo, or use Before / After to compare.",
     "whitenNeedsSelection": "First select the teeth: AI → Select an object (click), then click on the teeth.",
-    "whitenDone": "Teeth whitened."
+    "whitenDone": "Teeth whitened.",
+    "changeBg": "Change background…"
   },
   "assist": {
     "askMenu": "Ask AI to edit…",
@@ -243,7 +245,16 @@
     "deselect": "Deselect",
     "selectAll": "Select all",
     "invert": "Invert",
-    "modify": "Edges…"
+    "modify": "Edges…",
+    "heal": "Retouch",
+    "healTip": "Retouch (J): remove spots and red eyes",
+    "healSpot": "Spots",
+    "healRedEye": "Red eye",
+    "healHint": "Click on a spot or paint over a small flaw",
+    "redEyeHint": "Make the circle as big as the eye and click on it",
+    "noRedEye": "No red found here. Click right on the pupil.",
+    "straighten": "Straighten",
+    "straightenTip": "Turn the picture until the horizon is level (double-click: reset)"
   },
   "colors": {
     "fg": "Main color (click to change)",
@@ -264,7 +275,9 @@
     "wide": "Wide 16:9 · YouTube",
     "photo32": "Photo 3:2",
     "photo43": "Photo 4:3",
-    "a4": "A4 page"
+    "a4": "A4 page",
+    "idPhoto": "ID / passport photo 35×45 mm",
+    "idShort": "ID"
   },
   "panel": {
     "props": "Edit",
@@ -471,7 +484,11 @@
     "template": "Template",
     "collage": "Collage",
     "retouch": "Retouch portrait",
-    "whiten": "Whiten teeth"
+    "whiten": "Whiten teeth",
+    "heal": "Retouch spot",
+    "redEye": "Fix red eye",
+    "straighten": "Straighten",
+    "background": "Change background"
   },
   "status": {
     "size": "{{w}} × {{h}} px",
@@ -559,7 +576,8 @@
     "webpHint": "WebP — small files with transparency, great for the web.",
     "button": "Export",
     "done": "Exported {{name}}",
-    "failed": "Export failed: {{msg}}"
+    "failed": "Export failed: {{msg}}",
+    "pdfHint": "PDF — ready to print or send as a document."
   },
   "msg": {
     "opened": "Opened {{name}}",
@@ -770,7 +788,7 @@
     "clone": "Clone stamp",
     "future": "Every new Pro feature in future updates",
     "collage": "Collages with 5, 6 or 9 photos",
-    "batch": "Edit hundreds of photos at once"
+    "batch": "Edit hundreds of photos at once, also removing their backgrounds"
   },
   "proFeature": {
     "export": "Export larger than {{px}} px",
@@ -779,7 +797,8 @@
     "psd": "Opening Photoshop files",
     "ai": "AI tools",
     "collage": "Collages with more than 4 photos",
-    "batch": "Editing more than {{count}} photos at once"
+    "batch": "Editing more than {{count}} photos at once",
+    "batchBg": "Removing backgrounds from many photos at once"
   },
   "collage": {
     "title": "Photo collage",
@@ -834,13 +853,38 @@
     "failed": "These could not be edited: {{names}}",
     "cancelled": "Stopped before the end.",
     "notSaved": "could not save the file",
-    "desktopOnly": "Saving into a folder needs the desktop app."
+    "desktopOnly": "Saving into a folder needs the desktop app.",
+    "removeBg": "Remove the background with AI",
+    "bg_transparent": "Transparent",
+    "bg_white": "White",
+    "bg_color": "Colour",
+    "pngForTransparent": "The photos are saved as PNG, because JPG and PDF cannot keep transparency.",
+    "watermark": "Watermark (optional)",
+    "watermarkHint": "e.g. © Your name"
   },
   "news": {
-    "templates": "20 new templates, sorted by social media, video thumbnails, business, cards and events",
-    "collage": "Photo collage: 9 layouts, spacing, rounded corners",
-    "retouch": "Portrait retouching with AI (smooth skin) and teeth whitening",
-    "batch": "Edit many photos at once: filter, auto-fix and size for a whole folder",
-    "trial": "Try every Pro feature free for 7 days"
+    "background": "Change the background: colour, gradient, picture or blur, with shadow and sticker outline",
+    "bgBatch": "Remove the background of a whole folder of photos",
+    "heal": "New Retouch tool: spots and red eyes, plus straightening in Crop",
+    "heic": "iPhone photos (HEIC) now open directly",
+    "pdf": "Export as PDF, watermark in batch editing and a 35×45 ID photo crop"
+  },
+  "bg": {
+    "title": "Change background",
+    "intro": "The subject is cut out automatically if it is not cut out yet. The new background goes on its own layer, and you can change it as many times as you like.",
+    "none": "Transparent",
+    "color": "Colour",
+    "gradient": "Gradient",
+    "blur": "Blur",
+    "image": "Picture",
+    "blurAmount": "Blur strength",
+    "chooseImage": "Choose a picture…",
+    "noImage": "No picture chosen",
+    "addShadow": "Soft shadow under the subject",
+    "addOutline": "Outline around the subject (sticker)",
+    "shadow": "Shadow",
+    "outline": "Outline",
+    "apply": "Apply",
+    "working": "Making the new background…"
   }
 }

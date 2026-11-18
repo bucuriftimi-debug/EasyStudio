@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Download, Eraser, Flag, Smile, SmilePlus, ImagePlus, Info, Lightbulb, Maximize2, MessageSquareText, MousePointerClick, Redo2, Scissors, Settings2, Sparkles, Undo2, UserRound, WandSparkles } from 'lucide-react'
+import { Download, Eraser, Flag, Images, Smile, SmilePlus, ImagePlus, Info, Lightbulb, Maximize2, MessageSquareText, MousePointerClick, Redo2, Scissors, Settings2, Sparkles, Undo2, UserRound, WandSparkles } from 'lucide-react'
 import { Button, Menu, Segmented, type MenuItem } from '@easystudio/ui'
 import { canRedo, canUndo } from '@easystudio/core'
 import { AccountButton, PRIVACY_URL, ProButton, REPORT_URL, TERMS_URL } from '@easystudio/license'
@@ -87,6 +87,7 @@ function AiMenu() {
     { label: t('assist.fillMenu'), icon: <ImagePlus />, disabled: !hasSel, onClick: () => set({ dialog: 'genfill' }) },
     { separator: true },
     { label: t('ai.removeBg'), icon: <Scissors />, disabled: !raster, onClick: () => void AI.removeBackground() },
+    { label: t('ai.changeBg'), icon: <Images />, disabled: !doc?.layers.some((l) => l.type === 'raster'), onClick: () => set({ dialog: 'background' }) },
     { label: t('ai.selectSubject'), icon: <UserRound />, onClick: () => void AI.selectSubject() },
     {
       label: t('ai.selectObject'),
@@ -202,6 +203,7 @@ function MenuBar({ hasDoc }: { hasDoc: boolean }) {
         { label: t('menu.resize'), disabled: nd, onClick: () => set({ dialog: 'resize' }) },
         { label: t('menu.canvasSize'), disabled: nd, onClick: () => set({ dialog: 'canvas' }) },
         { label: t('menu.crop'), kbd: 'C', disabled: nd, onClick: () => A.startCrop() },
+        { label: t('menu.straighten'), disabled: nd, onClick: () => A.startCrop() },
         { separator: true },
         { label: t('menu.rotateCw'), disabled: nd, onClick: () => A.rotateImage(true) },
         { label: t('menu.rotateCcw'), disabled: nd, onClick: () => A.rotateImage(false) },

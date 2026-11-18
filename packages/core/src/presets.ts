@@ -35,7 +35,8 @@ export const CROP_RATIOS: RatioPreset[] = [
   { id: '16:9', label: 'crop.wide', ratio: 16 / 9 },
   { id: '3:2', label: 'crop.photo32', ratio: 3 / 2 },
   { id: '4:3', label: 'crop.photo43', ratio: 4 / 3 },
-  { id: 'a4', label: 'crop.a4', ratio: 1 / Math.SQRT2 }
+  { id: 'a4', label: 'crop.a4', ratio: 1 / Math.SQRT2 },
+  { id: '35:45', label: 'crop.idPhoto', ratio: 35 / 45 }
 ]
 
 export interface ExportSizePreset {
@@ -54,12 +55,13 @@ export const EXPORT_SIZES: ExportSizePreset[] = [
   { id: 'small', label: 'export.sizeSmall', longEdge: 800 }
 ]
 
-export type ImageFormat = 'png' | 'jpeg' | 'webp'
+export type ImageFormat = 'png' | 'jpeg' | 'webp' | 'pdf'
 
 export const IMAGE_FORMATS: { id: ImageFormat; label: string; ext: string; mime: string; lossy: boolean }[] = [
   { id: 'jpeg', label: 'JPG', ext: 'jpg', mime: 'image/jpeg', lossy: true },
   { id: 'png', label: 'PNG', ext: 'png', mime: 'image/png', lossy: false },
-  { id: 'webp', label: 'WebP', ext: 'webp', mime: 'image/webp', lossy: true }
+  { id: 'webp', label: 'WebP', ext: 'webp', mime: 'image/webp', lossy: true },
+  { id: 'pdf', label: 'PDF', ext: 'pdf', mime: 'application/pdf', lossy: true }
 ]
 
 export function scaleToLongEdge(w: number, h: number, longEdge: number): { w: number; h: number } {

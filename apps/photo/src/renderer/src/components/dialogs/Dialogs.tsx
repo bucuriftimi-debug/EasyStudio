@@ -9,6 +9,7 @@ import { GenFillDialog } from './GenFillDialog'
 import { CollageDialog } from './CollageDialog'
 import { RetouchDialog } from './RetouchDialog'
 import { BatchDialog } from './BatchDialog'
+import { BackgroundDialog } from './BackgroundDialog'
 
 export function Dialogs() {
   const dialog = useEditor((s) => s.dialog)
@@ -33,6 +34,8 @@ export function Dialogs() {
       return <BatchDialog onClose={close} />
     case 'retouch':
       return hasDoc ? <RetouchDialog onClose={close} /> : null
+    case 'background':
+      return hasDoc ? <BackgroundDialog onClose={close} /> : null
     case 'collage':
       return <CollageDialog onClose={close} />
     case 'genfill':

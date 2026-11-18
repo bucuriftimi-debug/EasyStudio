@@ -1,8 +1,8 @@
-# Privacy policy — EasyStudio Photo and EasyStudio Video
+# Privacy policy — EasyStudio Photo
 
-*Last updated: 29 September 2026* · [Română mai jos](#politica-de-confidențialitate-română)
+*Last updated: 18 November 2026* · [Română mai jos](#politica-de-confidențialitate-română)
 
-This policy covers the Windows apps **EasyStudio Photo** and **EasyStudio Video** (the "apps"), published in the Microsoft Store by **EasyStudio Apps**, an independent developer ("we").
+This policy covers the Windows app **EasyStudio Photo**, published in the Microsoft Store by **EasyStudio Apps**, an independent developer ("we"). It also applies to **EasyStudio Video**, a companion app that is not published yet (together, the "apps").
 
 ## In short
 
@@ -30,7 +30,7 @@ None of this is sent to us or to anyone else.
 ## 2. When the apps use the internet
 
 **AI models (both apps).** The first time you use an AI tool, the app downloads the model file it needs from **Hugging Face** (`huggingface.co`, Hugging Face, Inc., USA) and keeps it on your computer.
-- In EasyStudio Photo these tools are *Remove background*, *Select subject / object*, *Remove objects*, *Retouch portrait* and *Enlarge*.
+- In EasyStudio Photo these tools are *Remove background*, *Change background*, *Select subject / object*, *Remove objects*, *Retouch portrait* and *Enlarge*.
 - In EasyStudio Video these tools are *Automatic subtitles* and *Remove background*.
 
 Only the model file is requested. **None of your pictures, videos or sound is sent**, and the AI then runs on your computer, also offline. As with any download, Hugging Face's servers see your IP address and standard technical request data; the [Hugging Face privacy policy](https://huggingface.co/privacy) applies to that.
@@ -94,9 +94,9 @@ Questions about privacy: open an issue at <https://github.com/bucuriftimi-debug/
 
 # Politica de confidențialitate (română)
 
-*Ultima actualizare: 29 septembrie 2026*
+*Ultima actualizare: 18 noiembrie 2026*
 
-Această politică se aplică aplicațiilor Windows **EasyStudio Photo** și **EasyStudio Video** („aplicațiile”), publicate în Microsoft Store de **EasyStudio Apps**, un dezvoltator independent („noi”).
+Această politică se aplică aplicației Windows **EasyStudio Photo**, publicată în Microsoft Store de **EasyStudio Apps**, un dezvoltator independent („noi”). Se aplică și pentru **EasyStudio Video**, o aplicație soră care nu e publicată încă (împreună, „aplicațiile”).
 
 ## Pe scurt
 
@@ -124,7 +124,7 @@ Nimic din toate acestea nu ne este trimis nouă sau altcuiva.
 ## 2. Când folosesc aplicațiile internetul
 
 **Modelele AI (ambele aplicații).** Prima dată când folosești o unealtă AI, aplicația descarcă fișierul modelului de care are nevoie de la **Hugging Face** (`huggingface.co`, Hugging Face, Inc., SUA) și îl păstrează pe calculatorul tău.
-- În EasyStudio Photo, uneltele sunt *Scoate fundalul*, *Selectează subiectul / obiectul*, *Șterge obiecte*, *Retușare portret* și *Mărește*.
+- În EasyStudio Photo, uneltele sunt *Scoate fundalul*, *Schimbă fundalul*, *Selectează subiectul / obiectul*, *Șterge obiecte*, *Retușare portret* și *Mărește*.
 - În EasyStudio Video, uneltele sunt *Subtitrări automate* și *Scoate fundalul*.
 
 Se cere doar fișierul modelului. **Nu se trimite nicio poză, niciun video și niciun sunet de-al tău**, iar AI-ul rulează apoi pe calculatorul tău, și fără internet. Ca la orice descărcare, serverele Hugging Face văd adresa ta IP și datele tehnice obișnuite ale cererii; pentru ele se aplică [politica de confidențialitate Hugging Face](https://huggingface.co/privacy).

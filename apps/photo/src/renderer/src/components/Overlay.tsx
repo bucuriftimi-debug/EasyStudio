@@ -44,7 +44,9 @@ export function Overlay({ guides, hover, pointer, draft }: { guides: Guides; hov
           ? settings.cloneSize
           : tool === 'magic'
             ? settings.magicSize
-            : 0
+            : tool === 'heal'
+              ? settings.healSize
+              : 0
   const clone = tool === 'clone' ? getCloneSource() : null
 
   return (

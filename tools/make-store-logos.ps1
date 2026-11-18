@@ -42,5 +42,22 @@ foreach ($app in @('photo', 'video')) {
   New-Logo $icon $name 1080 1080 520 $true "$app-box-1080.png"
   New-Logo $icon $name 720 1080 400 $true "$app-poster-720x1080.png"
   New-Logo $icon $name 300 300 220 $false "$app-tile-300.png"
+  # Icon of the Pro add-on: the tile with a gold "PRO" label.
+  $bmp = [System.Drawing.Image]::FromFile((Join-Path $out "$app-tile-300.png"))
+  $pro = New-Object System.Drawing.Bitmap 300, 300
+  $g = [System.Drawing.Graphics]::FromImage($pro)
+  $g.SmoothingMode = 'AntiAlias'
+  $g.TextRenderingHint = 'AntiAliasGridFit'
+  $g.DrawImage($bmp, 0, 0, 300, 300)
+  $path = New-Object System.Drawing.Drawing2D.GraphicsPath
+  $path.AddArc(176, 222, 40, 40, 90, 180); $path.AddArc(250, 222, 40, 40, 270, 180); $path.CloseFigure()
+  $gold = New-Object System.Drawing.Drawing2D.LinearGradientBrush (New-Object System.Drawing.Point 0, 222), (New-Object System.Drawing.Point 0, 262), ([System.Drawing.Color]::FromArgb(255, 255, 214, 92)), ([System.Drawing.Color]::FromArgb(255, 240, 160, 40))
+  $g.FillPath($gold, $path)
+  $fmt = New-Object System.Drawing.StringFormat
+  $fmt.Alignment = 'Center'; $fmt.LineAlignment = 'Center'
+  $font = New-Object System.Drawing.Font 'Segoe UI Black', 22, ([System.Drawing.FontStyle]::Regular), ([System.Drawing.GraphicsUnit]::Pixel)
+  $g.DrawString('PRO', $font, (New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(255, 40, 24, 8))), (New-Object System.Drawing.RectangleF 176, 222, 114, 40), $fmt)
+  $pro.Save((Join-Path $out "$app-pro-300.png"), [System.Drawing.Imaging.ImageFormat]::Png)
+  $g.Dispose(); $pro.Dispose(); $bmp.Dispose()
 }
 Get-ChildItem $out | Select-Object Name, Length

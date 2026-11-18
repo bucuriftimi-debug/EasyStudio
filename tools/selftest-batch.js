@@ -21,7 +21,7 @@ const BS = String.fromCharCode(92)
 const folder = (ROOT + '.cache/tmp/batch-out').split('/').join(BS)
 const steps = []
 const t0 = performance.now()
-const r = await B.runBatch(files, folder, { look: 'warm', auto: true, longEdge: 800, format: 'jpeg', quality: 85, suffix: '-edited' }, (d, n, name) => steps.push(`${d}/${n} ${name}`))
+const r = await B.runBatch(files, folder, { look: 'warm', auto: true, longEdge: 800, format: 'jpeg', quality: 85, suffix: '-edited', background: null, watermark: '' }, (d, n, name) => steps.push(`${d}/${n} ${name}`))
 res.result = { ...r, ms: Math.round(performance.now() - t0), steps: steps.length }
 // Read back one result
 const back = await window.easyStudio.recent.read(folder + BS + 'holiday-3-edited.jpg').catch((e) => String(e))

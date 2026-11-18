@@ -23,7 +23,10 @@ EasyStudio Photo is an easy photo editor for everyone: open a picture, fix it, a
 • AI tools that run on your PC after a one-time model download: remove the background, select a person or an object with one click, erase unwanted objects, retouch portraits and enlarge photos 2× or 4×
 • 26 ready-made templates for social media posts, stories, video thumbnails, business and cards
 • Photo collages with 9 layouts, spacing and rounded corners
-• Edit a whole folder at once: the same filter, auto-fix and size for every photo
+• Change the background: colour, gradient, your own picture or blur, with a soft shadow or a sticker outline
+• Retouch tool: remove spots and red eyes in one click, and straighten crooked photos
+• Edit a whole folder at once: the same filter, auto-fix, size and watermark for every photo
+• Opens iPhone photos (HEIC) and exports JPG, PNG and PDF
 • Layers, text with beautiful fonts, shapes, brushes, selections and masks
 • One-click filters and live adjustments: light, colour, sharpness, vignette
 • Autosave and crash recovery
@@ -33,7 +36,7 @@ AI: some tools create new image content with AI (erasing objects, retouching, en
 
 Free to use, with limits: 3 AI uses per day, export up to 1920 px, 3 templates, collages of up to 4 photos and batch editing of 3 photos at a time.
 
-In-app purchase: EasyStudio Photo Pro is an optional one-time purchase. It removes these limits and adds full-resolution and WebP export, PSD import and the clone stamp. You can try every Pro feature free for 7 days (once per PC); afterwards the app goes back to the free version and your files stay yours.
+In-app purchase: EasyStudio Photo Pro is an optional one-time purchase. It removes these limits and adds background removal for whole folders, full-resolution and WebP export, PSD import and the clone stamp. You can try every Pro feature free for 7 days (once per PC); afterwards the app goes back to the free version and your files stay yours.
 ```
 
 **Short description**
@@ -45,12 +48,12 @@ Easy photo editor with AI on your PC: remove backgrounds, erase objects, templat
 **What's new in this version**
 
 ```
-• 20 new templates, sorted by category
-• Photo collages
-• Portrait retouching and teeth whitening
-• Edit a whole folder of photos at once
-• Try every Pro feature free for 7 days
-• Privacy policy, terms and problem reports in the Help menu
+• Change the background: colour, gradient, picture or blur, with shadow and sticker outline
+• Remove the background of a whole folder of photos (Pro)
+• New Retouch tool for spots and red eyes
+• Straighten crooked photos while cropping
+• iPhone photos (HEIC) open directly
+• PDF export, watermark in batch editing and a 35×45 mm ID photo crop
 ```
 
 **Product features** (one per line)
@@ -62,6 +65,9 @@ Retouch portraits and whiten teeth
 Enlarge photos 2× and 4×
 26 templates for posts, stories and thumbnails
 Photo collages with 9 layouts
+Change the background in one click
+Remove spots and red eyes
+Open iPhone photos (HEIC)
 Edit a whole folder of photos at once
 Layers, text, shapes and masks
 One-click filters and live adjustments
@@ -90,7 +96,10 @@ EasyStudio Photo e un editor foto ușor, pentru oricine: deschizi o poză, o îm
 • Unelte AI care rulează pe calculatorul tău, după o descărcare unică a modelului: scoți fundalul, selectezi o persoană sau un obiect dintr-un click, ștergi obiecte nedorite, retușezi portrete și mărești pozele de 2× sau 4×
 • 26 de șabloane gata făcute: postări și story-uri pentru rețele sociale, miniaturi video, afaceri și felicitări
 • Colaje de poze cu 9 aranjamente, spațiu între poze și colțuri rotunjite
-• Editezi un folder întreg deodată: același filtru, corectare automată și mărime pentru fiecare poză
+• Schimbi fundalul: culoare, degradeu, imaginea ta sau estompare, cu umbră fină sau contur de autocolant
+• Unealta Retuș: scoți pete și ochi roșii dintr-un click și îndrepți pozele strâmbe
+• Editezi un folder întreg deodată: același filtru, corectare automată, mărime și text pe fiecare poză
+• Deschide poze de pe iPhone (HEIC) și exportă JPG, PNG și PDF
 • Straturi, text cu fonturi frumoase, forme, pensule, selecții și măști
 • Filtre dintr-un click și ajustări live: lumină, culoare, claritate, vignetă
 • Salvare automată și recuperare după blocare
@@ -100,7 +109,7 @@ AI: unele unelte creează conținut nou în imagine cu AI (ștergerea obiectelor
 
 Gratuit, cu limite: AI de 3 ori pe zi, export până la 1920 px, 3 șabloane, colaje de până la 4 poze și editare în lot a câte 3 poze.
 
-Cumpărătură în aplicație: EasyStudio Photo Pro se cumpără opțional, o singură dată. Scoate aceste limite și adaugă export la rezoluție completă și WebP, import PSD și ștampila de clonare. Poți încerca gratuit toate funcțiile Pro timp de 7 zile (o dată pe calculator). După aceea aplicația revine la versiunea gratuită, iar fișierele rămân ale tale.
+Cumpărătură în aplicație: EasyStudio Photo Pro se cumpără opțional, o singură dată. Scoate aceste limite și adaugă scoaterea fundalului pentru foldere întregi, export la rezoluție completă și WebP, import PSD și ștampila de clonare. Poți încerca gratuit toate funcțiile Pro timp de 7 zile (o dată pe calculator). După aceea aplicația revine la versiunea gratuită, iar fișierele rămân ale tale.
 ```
 
 **Short description**
@@ -112,12 +121,12 @@ Editor foto ușor, cu AI pe calculatorul tău: scoți fundalul, ștergi obiecte,
 **What's new in this version**
 
 ```
-• 20 de șabloane noi, pe categorii
-• Colaje de poze
-• Retușare portret și albirea dinților
-• Editezi un folder întreg de poze deodată
-• Încearcă gratuit toate funcțiile Pro timp de 7 zile
-• Politica de confidențialitate, termenii și raportarea problemelor în meniul Ajutor
+• Schimbi fundalul: culoare, degradeu, imagine sau estompare, cu umbră și contur de autocolant
+• Scoți fundalul la un folder întreg de poze (Pro)
+• Unealta nouă Retuș, pentru pete și ochi roșii
+• Îndrepți pozele strâmbe direct la Decupare
+• Pozele de pe iPhone (HEIC) se deschid direct
+• Export PDF, text pe poze la editarea în lot și decupare 35×45 mm pentru buletin
 ```
 
 **Product features**
@@ -129,6 +138,9 @@ Retușezi portrete și albești dinții
 Mărești pozele de 2× și 4×
 26 de șabloane pentru postări, story-uri și miniaturi
 Colaje de poze cu 9 aranjamente
+Schimbi fundalul dintr-un click
+Scoți pete și ochi roșii
+Deschizi poze de pe iPhone (HEIC)
 Editezi un folder întreg deodată
 Straturi, text, forme și măști
 Filtre dintr-un click și ajustări live

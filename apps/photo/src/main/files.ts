@@ -10,7 +10,7 @@ import { tr } from './lang'
  * (double-click on a .esp / picture, "Open with…").
  */
 
-export const OPENABLE = ['esp', 'psd', 'png', 'jpg', 'jpeg', 'webp', 'bmp', 'gif', 'avif']
+export const OPENABLE = ['esp', 'psd', 'png', 'jpg', 'jpeg', 'webp', 'bmp', 'gif', 'avif', 'heic', 'heif']
 
 export interface RecentEntry {
   path: string

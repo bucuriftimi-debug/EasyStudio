@@ -12,9 +12,11 @@ import { buildTemplate, TEMPLATES, type Template } from './templates'
 import { requirePro, templateLocked } from './pro'
 import { maybeAskReview, noteSuccess } from '@easystudio/license'
 import * as selection from './selection'
+import { encodeCanvas, flattenFor } from './encode'
 import {
   ask,
   beginGesture,
+  cancelGesture,
   closeDocument,
   commit,
   endGesture,
@@ -200,11 +202,10 @@ export async function renderExport(doc: PhotoDoc, s: ExportSettings): Promise<Bl
   const r = getRenderer()
   if (!r) throw new Error('GPU not ready')
   syncSources(r, doc)
-  const fmt = IMAGE_FORMATS.find((f) => f.id === s.format)!
-  const px = r.exportPixels(buildScene(doc), s.width, s.height, s.format === 'jpeg' ? [1, 1, 1] : null)
+  const px = r.exportPixels(buildScene(doc), s.width, s.height, flattenFor(s.format))
   const canvas = new OffscreenCanvas(px.w, px.h)
   canvas.getContext('2d')!.putImageData(new ImageData(new Uint8ClampedArray(px.data.buffer), px.w, px.h), 0, 0)
-  return canvas.convertToBlob({ type: fmt.mime, quality: fmt.lossy ? s.quality / 100 : undefined })
+  return encodeCanvas(canvas, s.format, s.quality)
 }
 
 export async function exportImage(s: ExportSettings, preRendered?: Blob): Promise<boolean> {
@@ -660,6 +661,7 @@ export function applyCrop(): void {
 }
 
 export function cancelCrop(): void {
+  cancelGesture() // a straightening made with the crop tool
   set({ crop: null, tool: 'move' })
 }
 
