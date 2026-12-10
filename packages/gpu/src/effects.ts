@@ -136,10 +136,12 @@ export type HslValues = number[]
 /** Curves and HSL, kept apart from the sliders because they are not single numbers. */
 export interface ColorExtras {
   curve?: CurvePoint[] | null
+  curveChannels?: { r?: CurvePoint[] | null; g?: CurvePoint[] | null; b?: CurvePoint[] | null } | null
   hsl?: HslValues | null
 }
 
 export const CURVE_SAMPLES = 17
+const IDENTITY_SAMPLES = Array.from({ length: CURVE_SAMPLES }, (_, i) => i / (CURVE_SAMPLES - 1))
 
 /** Smooth curve through the points that never overshoots (monotone cubic, Fritsch–Carlson). */
 export function curveValue(points: CurvePoint[], x: number): number {
@@ -204,7 +206,7 @@ export interface EffectParams {
   splitAmount: number
   splitShadow: [number, number, number]
   splitHighlight: [number, number, number]
-  /** Tone curve samples (CURVE_SAMPLES values), or none. */
+  /** Tone curves: master, red, green, blue (4 × CURVE_SAMPLES values), or none. */
   curve?: number[] | null
   /** HSL bands, -1…1 (24 values), or none. */
   hsl?: number[] | null
@@ -239,6 +241,12 @@ export function hexToRgb(hex: string): [number, number, number] {
   return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255]
 }
 
+function curves(extras?: ColorExtras): number[] | null {
+  const c = extras?.curveChannels
+  const all = [extras?.curve, c?.r, c?.g, c?.b].map(curveSamples)
+  return all.some(Boolean) ? all.flatMap((s) => s ?? IDENTITY_SAMPLES) : null
+}
+
 /** Combine user adjustments with an optional look (amount 0..100) into shader parameters. */
 export function toEffectParams(adj: AdjustValues, lookId?: string | null, lookAmount = 100, extras?: ColorExtras): EffectParams {
   const look = getLook(lookId)
@@ -269,7 +277,7 @@ export function toEffectParams(adj: AdjustValues, lookId?: string | null, lookAm
     splitAmount: (look?.split?.amount ?? 0) * k,
     splitShadow: look?.split ? hexToRgb(look.split.shadow) : [0.5, 0.5, 0.5],
     splitHighlight: look?.split ? hexToRgb(look.split.highlight) : [0.5, 0.5, 0.5],
-    curve: curveSamples(extras?.curve),
+    curve: curves(extras),
     hsl: extras?.hsl?.some((v) => v) ? extras.hsl.map((v) => Math.max(-100, Math.min(100, v)) / 100) : null
   }
 }

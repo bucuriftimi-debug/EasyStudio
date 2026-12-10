@@ -2,7 +2,7 @@
 
 Fișierul descrie **tot** ce face proiectul: fiecare funcție a aplicației EasyStudio Photo (cea publicată), unde stă în cod, ce e gratuit și ce e Pro, cum se testează, cum se publică și ce capcane știm. E scris ca oricine (inclusiv un asistent AI) să poată continua lucrul fără să citească tot codul.
 
-Ultima actualizare: **10 decembrie 2026**, versiunea **EasyStudio Photo 1.4.0**.
+Ultima actualizare: **10 decembrie 2026**, versiunea **EasyStudio Photo 1.5.0**.
 
 ---
 
@@ -55,7 +55,7 @@ docs/           documentație (acest fișier, STORE.ro.md, STORE-LISTING.md, DEV
 
 - **Carduri mari:** Editează o poză · Pornește de la zero (mărimi gata setate) · Scoate fundalul · Colaj de poze · Editează mai multe poze · Deschide un proiect.
 - **Recente:** ultimele fișiere deschise, cu miniaturi (golește lista cu „Golește lista”). Lista e ținută de procesul principal (`main/files.ts`).
-- **Pornește de la un șablon:** 26 de șabloane (`state/templates.ts` + `templatesMore.ts`), pe categorii: Rețele sociale, Miniaturi video, Afaceri, Felicitări și evenimente. **Primele 3 sunt gratuite**, restul Pro.
+- **Pornește de la un șablon:** 46 de șabloane (`state/templates.ts` + `templatesMore.ts` + `templatesNew.ts`), pe categorii: Rețele sociale, Miniaturi video, Afaceri, Felicitări și evenimente. **Primele 3 sunt gratuite**, restul Pro.
 - **Mărimi gata făcute:** postare 1080×1080, portret 1080×1350, story 1080×1920, miniatură 1280×720, Full HD, A4 300 DPI, copertă 1640×624, wallpaper 4K (`packages/core/presets.ts`).
 - **Banner de recuperare:** dacă aplicația s-a închis brusc, oferă lucrul recuperat.
 - Trage o poză oriunde în fereastră sau lipește cu Ctrl+V ca s-o deschizi.
@@ -65,7 +65,7 @@ docs/           documentație (acest fișier, STORE.ro.md, STORE-LISTING.md, DEV
 | Ce | Detalii | Cod |
 |---|---|---|
 | Formate deschise | PNG, JPG, WebP, BMP, GIF, AVIF, **HEIC/HEIF** (poze iPhone), **PSD** (Pro), proiect **.esp** | `actions.openBytes`, `bitmaps.decodeImage`, `state/psd.ts`, `state/project.ts` |
-| HEIC | Recunoscut după conținut (nu după nume), decodat cu `libheif-js`. Merge și în colaj și în editarea în lot. | `bitmaps.isHeic`, `decodeHeic` |
+| HEIC | Recunoscut după conținut (nu după nume), decodat cu `libheif-js` într-un worker (`state/heic.worker.ts`), ca fereastra să nu se blocheze. Merge și în colaj și în editarea în lot. | `bitmaps.isHeic`, `decodeHeic` |
 | Proiect `.esp` | Arhivă ZIP: JSON cu straturile + PNG pentru fiecare bitmap. Păstrează tot (straturi, măști, text editabil, ajustări, curbe, HSL). | `state/project.ts` |
 | PSD | Importă straturi, măști și moduri de amestec; ce nu se poate copia exact (straturi de ajustare, stiluri) e anunțat. | `state/psd.ts` |
 | Mărime maximă | Limita plăcii video (de obicei 16384 px); pozele mai mari sunt micșorate la deschidere. | `gpuHost.maxImageSize` |
@@ -81,6 +81,8 @@ docs/           documentație (acest fișier, STORE.ro.md, STORE-LISTING.md, DEV
 - **Estimare de mărime a fișierului** în timp real.
 - Dacă poza are transparență (de ex. după scoaterea fundalului), propune singur PNG.
 - **Gratuit: până la 1920 px pe latura lungă.** Mai mare = Pro.
+- **Previzualizare Pro:** dacă alegi o mărime Pro, fereastra arată același detaliu exportat gratuit (1920 px) și la mărimea completă, unul lângă altul, cu butonul „Ia mărimea completă cu Pro” (`ProCompare` în `ExportDialog.tsx`).
+- **Export pentru rețele sociale** (Fișier → Export pentru rețele sociale, sau butonul de partajare din fereastra de export): postare pătrată 1080×1080, portret 1080×1350, story 1080×1920, miniatură 1280×720, copertă 1640×624, deodată, într-un folder. Fiecare formă e „umplută” (taie marginile) sau „arată tot, pe o copie estompată”. Toate sunt sub limita gratuită. Cod: `state/socialPack.ts`, `SocialPackDialog.tsx`.
 - **Copiază** (buton lângă Export, în fereastra de export și Ctrl+C): pune poza în clipboard-ul Windows, gata de lipit în WhatsApp, Discord, Word etc. Cu o selecție activă copiază doar selecția. **Gratuit: tot până la 1920 px.** Copierea trece prin procesul principal (`clipboard:image`, API-ul nou `clipboard.write` din Electron 44), ca să meargă și când fereastra nu are focus.
 
 ## 6. Bara de unelte (stânga)
@@ -95,7 +97,7 @@ docs/           documentație (acest fișier, STORE.ro.md, STORE-LISTING.md, DEV
 | **Pensulă** | B | Mărime, duritate, opacitate, netezire; presiune de la tabletă. [ și ] schimbă mărimea. Alt+click = ia culoarea. |
 | **Radieră** | E | La fel ca pensula; pe o mască, radiera arată ce era ascuns. |
 | **Șterge (AI)** | R | Pictezi peste un obiect și AI-ul (LaMa) îl umple cu ce e în jur. Consumă o încercare AI. |
-| **Retuș** | J | **Pete:** click sau pictezi peste o pată mică → acoperită cu textura cea mai potrivită din jur (fără AI, gratuit, instant). **Ochi roșii:** faci cercul cât ochiul și dai click. Cod: `state/heal.ts`, `state/healMath.ts`. |
+| **Retuș** | J | **Pete:** click sau pictezi peste o pată mică → acoperită cu textura cea mai potrivită din jur, iar diferența de culoare se întinde lin peste pată (membrană), ca să urmeze umbrele (fără AI, gratuit, instant). **Ochi roșii:** faci cercul cât ochiul și dai click. Cod: `state/heal.ts`, `state/healMath.ts`. |
 | **Ștampilă de clonare** | S | Alt+click pentru sursă, apoi pictezi. **Pro**, apare în modul Avansat. |
 | **Umplere** | G | Găleată (toleranță, contiguu) sau degradeu liniar/radial (opțional spre transparent). |
 | **Text** | T | Click pe poză = text nou. Dublu-click pe un text = editare. |
@@ -110,7 +112,7 @@ Culori: culoarea principală și cea de fundal (X = schimbă, D = negru/alb), se
 ### Text (`components/PropsPanel.tsx`, desenare `packages/draw/text.ts`)
 - Textul, **8 stiluri rapide** (Titlu, Subtitlu, Scris de mână, Neon, Contur, Etichetă, Clasic, Meme), font (fonturile incluse + fonturile Windows), mărime, grosime, italic, MAJUSCULE, aliniere, culoare, spațiere între rânduri și litere.
 - **Degradeu:** culoarea de sus și cea de jos.
-- **Arc:** curbură de la −100 (zâmbet) la 100 (curcubeu); rândurile se pun pe un singur arc.
+- **Arc:** curbură de la −100 (zâmbet) la 100 (curcubeu); fiecare rând stă pe arcul lui, cu același centru.
 - **Contur**, **umbră**, **fundal** (culoare, colțuri, spațiere).
 - Textul rămâne editabil oricând; se desenează la orice mărime, deci rămâne clar.
 
@@ -120,7 +122,7 @@ Culori: culoarea principală și cea de fundal (X = schimbă, D = negru/alb), se
 - **Culoare:** temperatură, nuanță*, saturație, vibrance*, rotire nuanță*.
 - **Efecte:** claritate*, clarificare, blur, vignetă, granulație*, estompare*.
 - (*) = doar în modul **Avansat**.
-- **Curbe** (Avansat, **Pro**): tragi de linie, click adaugă un punct, dublu-click îl șterge. Curbă netedă fără depășiri (monotonă). 17 eșantioane trimise shaderului. Cod: `CurvesEditor.tsx`, `gpu/effects.ts` (`curveValue`, `curveSamples`).
+- **Curbe** (Avansat, **Pro**): pentru toate canalele (RGB) sau separat pentru R, G, B, peste histograma stratului. Tragi de linie, click adaugă un punct, dublu-click îl șterge. Curbă netedă fără depășiri (monotonă); shaderul primește 4 × 17 eșantioane. Cod: `CurvesEditor.tsx`, `gpu/effects.ts` (`curveValue`, `curveSamples`), câmpurile `curve` și `curveChannels` ale stratului.
 - **Culoare cu culoare (HSL)** (Avansat, **Pro**): 8 benzi (roșii, portocalii, galbene, verzi, turcoaz, albastre, mov, magenta), fiecare cu nuanță, saturație, luminozitate. Între două benzi setările se amestecă liniar; griurile nu sunt atinse.
 - Toate sunt nedistructive (setări pe strat) și se văd live.
 
@@ -140,6 +142,7 @@ Fiecare pas cu numele lui; click pe un pas = te întorci acolo. Undo/redo nelimi
 | Funcție | Model | Note |
 |---|---|---|
 | **Scoate fundalul** | IS-Net (Apache-2.0) | Rezultatul e o **mască** pe strat, care se poate corecta cu pensula/radiera. |
+| **Rafinează marginile decupajului** | fără model (filtru ghidat) | Marginea măștii urmează părul și detaliile din poză (guided filter), se poate muta spre interior / exterior și înmuia. Cod: `state/matteMath.ts`, `state/refine.ts`, `RefineDialog.tsx`. |
 | **Schimbă fundalul** | IS-Net (doar dacă nu e deja decupat) | Transparent, culoare, degradeu, imaginea ta (acoperă tot) sau **estompare** a fundalului original (fără halou: se estompează doar fundalul, apoi se renormalizează). Opțional **umbră fină** și **contur de autocolant**. Fundalul nou stă pe straturi separate (id-uri `backdrop-…`), înlocuite la fiecare aplicare. Cod: `state/backdrop.ts`, `BackgroundDialog.tsx`. |
 | **Selectează subiectul** | IS-Net | Devine selecție. |
 | **Selectează un obiect (click)** | MobileSAM | Poza se analizează o dată (o încercare AI), apoi fiecare click e instant. |
@@ -149,7 +152,7 @@ Fiecare pas cu numele lui; click pe un pas = te întorci acolo. Undo/redo nelimi
 | **Mărește 2× / 4×** | Real-ESRGAN (BSD-3) | Păstrează transparența; textul și formele rămân clare. |
 
 - Modelele se descarcă **o singură dată**, la prima folosire, de pe `huggingface.co`, cu întrebare înainte (se arată mărimea) și bară de progres. Stau în folderul de date al aplicației.
-- **Gratuit: 3 folosiri AI pe zi** (se resetează a doua zi). Pro: nelimitat. Contorul e în `packages/license` (`canUseFree`, `spendFreeUse`).
+- **Gratuit: 3 folosiri AI pe zi** (se resetează a doua zi), afișate sus în meniul AI („Gratuit azi: îți mai rămân 2 din 3”). Pro: nelimitat. Contorul e în `packages/license` (`canUseFree`, `spendFreeUse`).
 - **Raportează o problemă cu rezultatele AI…** (cerut de politica Store 11.16).
 
 ### Asistentul AI opțional (`state/assistant.ts`, `components/AssistantBar.tsx`, `main/aiCloud.ts`)
@@ -161,8 +164,8 @@ Fiecare pas cu numele lui; click pe un pas = te întorci acolo. Undo/redo nelimi
 
 ## 9. Colaj, editare în lot
 
-- **Colaj** (`state/collage.ts`, `CollageDialog.tsx`): 9 aranjamente, 4 forme (pătrat, portret, story, lat), spațiu, colțuri rotunjite, culoare de fundal. Fiecare poză devine un strat. **Gratuit până la 4 poze**, 5/6/9 = Pro.
-- **Editează mai multe poze** (`state/batch.ts`, `BatchDialog.tsx`): același filtru, corectare automată, mărime, format (inclusiv PDF), sufix la nume, **text pe poze (watermark)** și **scoaterea fundalului cu AI** (transparent, alb sau o culoare; **Pro**). Are rendererul GPU propriu, deci nu atinge documentul deschis. Se poate opri oricând. **Gratuit: 3 poze odată.**
+- **Colaj** (`state/collage.ts`, `CollageDialog.tsx`): 9 aranjamente, 4 forme (pătrat, portret, story, lat), spațiu, colțuri rotunjite, culoare de fundal. Fiecare poză devine un strat care **păstrează poza întreagă** (câmpul `cell`): în panoul **Poză** o mărești și o muți în celulă, o înlocuiești sau o schimbi cu alta; cu unealta Mută, tragi o poză peste alta ca să le schimbi. **Gratuit până la 4 poze**, 5/6/9 = Pro.
+- **Editează mai multe poze** (`state/batch.ts`, `BatchDialog.tsx`): **Previzualizare** pe prima poză înainte de pornire; același filtru, corectare automată, mărime, format (inclusiv PDF), sufix la nume, **text pe poze (watermark)** și **scoaterea fundalului cu AI** (transparent, alb sau o culoare; **Pro**). Are rendererul GPU propriu, deci nu atinge documentul deschis. Se poate opri oricând. **Gratuit: 3 poze odată.**
 
 ## 10. Meniurile de sus
 
@@ -183,7 +186,7 @@ Reguli în `apps/photo/src/renderer/src/state/pro.ts`; mecanismul în `packages/
 |---|---|---|
 | Editare | toate uneltele de bază, straturi, text, filtre, ajustări | + curbe și HSL, ștampila de clonare |
 | AI | 3 folosiri pe zi | nelimitat |
-| Șabloane | primele 3 | toate 26 |
+| Șabloane | primele 3 | toate 46 |
 | Colaj | până la 4 poze | 5, 6, 9 poze |
 | Editare în lot | 3 poze odată, fără scoaterea fundalului | nelimitat, cu scoaterea fundalului |
 | Export / copiere | până la 1920 px, JPG/PNG/PDF | rezoluție completă (până la 16384 px), WebP |
@@ -249,6 +252,7 @@ npm run typecheck           # verificarea de tipuri pentru ambele aplicații
 | `tools/selftest-engage.js` | proba Pro, cererea de notă, „Ce e nou” |
 | `tools/selftest-f5.js` | PSD, șabloane, recente, salvare automată, română (`--selftest-image .cache\testimg\test.psd`) |
 | `tools/selftest-photo-13.js` | HEIC, schimbarea fundalului, retuș, îndreptare, PDF, lot cu fundal și watermark (`--selftest-image .cache\testimg\example.heic`, folderul `.cache\tmp\v13-out`) |
+| `tools/selftest-photo-15.js` | șabloanele noi, HEIC în worker, rafinarea marginilor, curbe pe canale + histogramă, text în arc pe 2 rânduri, colajul editabil, contorul AI, comparația gratuit/Pro, previzualizarea la lot, exportul pentru rețele (`--license free --selftest-image .cache\testimg\example.heic`, folderul `.cache\tmp\v15-out`) |
 | `tools/selftest-photo-14.js` | curbe, HSL, text în arc și degradeu, copiere cu limita gratuită, reamintirea Pro, prețul în fereastra Pro |
 
 - Același lucru merge și pe aplicația împachetată: `dist\photo\win-unpacked\EasyStudio Photo.exe --selftest …`.
@@ -286,6 +290,7 @@ Ghidul complet: `docs/STORE.ro.md`. Textele listării (EN + RO, fără nume de a
 | 1.1 | Free/Pro, contul, termeni și confidențialitate, pachet pentru Store. |
 | 1.2 | 20 de șabloane noi, colaj, retușare portret, albirea dinților, editare în lot, probă Pro 7 zile, cererea de notă, „Ce e nou”. **Prima versiune publicată** (după repararea iconițelor și a capturilor). |
 | 1.3 | Schimbarea fundalului (culoare, degradeu, imagine, estompare, umbră, contur), fundal scos în lot, unealta Retuș (pete, ochi roșii), îndreptare, HEIC, export PDF, watermark în lot, decupare 35×45. **Nu a fost trimisă în Store** (intră în 1.4). |
+| 1.5 | 20 de șabloane noi (46 în total), rafinarea marginilor decupajului, export pentru rețele sociale, colaj editabil (zoom, mutare, schimbare prin tragere, înlocuire), comparația gratuit/Pro la export, contorul AI în meniu, previzualizare la editarea în lot, curbe pe canale R/G/B cu histogramă, text în arc pe mai multe rânduri, retuș de pete mai fin, HEIC într-un worker. |
 | 1.4 | Curbe și HSL, text în arc și în degradeu, butonul Copiază, fereastra Pro mai clară (o singură plată, fără abonament), reamintirea Pro discretă. Copierea respectă limita gratuită de 1920 px. |
 
 ## 20. EasyStudio Video (nelansat)

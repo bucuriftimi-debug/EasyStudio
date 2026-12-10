@@ -15,7 +15,7 @@ import {
 } from './shaders'
 import { CURVE_SAMPLES, NEUTRAL_EFFECTS, isNeutral, type EffectParams } from './effects'
 
-const IDENTITY_CURVE = Array.from({ length: CURVE_SAMPLES }, (_, i) => i / (CURVE_SAMPLES - 1))
+const IDENTITY_CURVE = Array.from({ length: CURVE_SAMPLES * 4 }, (_, i) => (i % CURVE_SAMPLES) / (CURVE_SAMPLES - 1))
 const NO_HSL = new Array<number>(24).fill(0)
 import { blendIndex, type BlendMode } from './blend'
 

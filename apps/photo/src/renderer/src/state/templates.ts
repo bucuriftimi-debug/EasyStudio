@@ -5,6 +5,7 @@ import { DEFAULT_SHAPE, DEFAULT_TEXT, fontString, measureText, renderLayerCanvas
 import { STYLE_PRESETS } from './textStyles'
 import { gradient, type Template, type TextItem } from './templateKit'
 import { MORE_TEMPLATES } from './templatesMore'
+import { NEW_TEMPLATES } from './templatesNew'
 import type { Layer, PhotoDoc, TextStyle } from './types'
 
 export type { Template, TemplateCategory } from './templateKit'
@@ -131,7 +132,8 @@ export const TEMPLATES: Template[] = [
       { kind: 'text', text: 'tpl.eventWhen', size: 60, preset: 'styleLabel', style: { bgColor: '#ff2fd0' }, cx: 620, cy: 1300 }
     ]
   },
-  ...MORE_TEMPLATES
+  ...MORE_TEMPLATES,
+  ...NEW_TEMPLATES
 ]
 
 function textStyle(item: TextItem, size = item.size): TextStyle {

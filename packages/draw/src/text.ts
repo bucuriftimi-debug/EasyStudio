@@ -91,8 +91,8 @@ const scratch = new OffscreenCanvas(1, 1).getContext('2d')!
 
 interface TextLayout {
   lines: string[]
-  /** Arc text: angle of the whole line (radians, signed) and radius. */
-  arc: { angle: number; radius: number; width: number } | null
+  /** Arc text: every letter with its centre (in the content box) and its turn. */
+  arc: { ch: string; x: number; y: number; rot: number }[] | null
   lh: number
   contentW: number
   contentH: number
@@ -107,19 +107,36 @@ function layoutText(s: TextStyle): TextLayout {
   scratch.letterSpacing = `${s.letterSpacing}px`
   const raw = s.uppercase ? s.text.toUpperCase() : s.text
   const curve = Math.max(-100, Math.min(100, s.curve ?? 0))
-  const lines = curve ? [(raw.length ? raw : ' ').replace(/\s*\n\s*/g, ' ')] : (raw.length ? raw : ' ').split('\n')
+  const lines = (raw.length ? raw : ' ').split('\n')
   const widths = lines.map((l) => scratch.measureText(l.length ? l : ' ').width)
   const lh = s.size * s.lineHeight
   let contentW = Math.max(s.size * 0.3, ...widths)
   let contentH = lh * lines.length
   let arc: TextLayout['arc'] = null
   if (curve) {
-    // The whole line covers up to half a circle; the box holds the arc's chord and its rise.
+    // The longest line covers up to half a circle; the other lines follow on circles with the
+    // same centre, one line height apart. The box is made around all the letters.
     const angle = (curve / 100) * Math.PI
-    const radius = widths[0] / Math.abs(angle)
-    arc = { angle, radius, width: widths[0] }
-    contentW = 2 * radius * Math.sin(Math.abs(angle) / 2) + s.size
-    contentH = radius * (1 - Math.cos(angle / 2)) + lh
+    const up = angle > 0
+    const R0 = Math.max(...widths) / Math.abs(angle)
+    const pts: { ch: string; x: number; y: number; rot: number }[] = []
+    lines.forEach((line, i) => {
+      const R = Math.max(lh, up ? R0 - i * lh : R0 + i * lh)
+      const a = widths[i] / R
+      let along = 0
+      for (const ch of [...line]) {
+        const cw = scratch.measureText(ch).width
+        const phi = -a / 2 + (along + cw / 2) / R
+        along += cw
+        pts.push({ ch, x: R * Math.sin(phi), y: up ? -R * Math.cos(phi) : R * Math.cos(phi), rot: up ? phi : -phi })
+      }
+    })
+    const m = s.size * 0.75
+    const minX = Math.min(...pts.map((p) => p.x)) - m
+    const minY = Math.min(...pts.map((p) => p.y)) - m
+    contentW = Math.max(...pts.map((p) => p.x)) + m - minX
+    contentH = Math.max(...pts.map((p) => p.y)) + m - minY
+    arc = pts.map((p) => ({ ...p, x: p.x - minX, y: p.y - minY }))
   }
   const bgPad = s.bgEnabled ? s.bgPadding : 0
   const shadow = s.shadowBlur > 0 || s.shadowX || s.shadowY ? s.shadowBlur * 1.5 + Math.max(Math.abs(s.shadowX), Math.abs(s.shadowY)) : 0
@@ -184,22 +201,13 @@ export function renderText(s: TextStyle, scale: number): OffscreenCanvas {
     setShadow(false)
   }
   if (L.arc) {
-    // Letter by letter along the arc, each one turned to follow it.
-    const { angle, radius, width } = L.arc
-    const up = angle > 0
-    const cx = L.pad + L.contentW / 2
-    const cy = up ? L.pad + L.lh / 2 + radius : L.pad + L.contentH - L.lh / 2 - radius
+    // Letter by letter along the arcs, each one turned to follow its arc.
     ctx.textAlign = 'center'
-    let along = 0
-    for (const ch of [...L.lines[0]]) {
-      const cw = ctx.measureText(ch).width
-      const phi = -Math.abs(angle) / 2 + ((along + cw / 2) / width) * Math.abs(angle)
-      along += cw
+    for (const g of L.arc) {
       ctx.save()
-      ctx.translate(cx, cy)
-      ctx.rotate(up ? phi : -phi)
-      const y = up ? -radius : radius
-      drawPiece(ch, 0, y, y - s.size / 2, y + s.size / 2)
+      ctx.translate(L.pad + g.x, L.pad + g.y)
+      ctx.rotate(g.rot)
+      drawPiece(g.ch, 0, 0, -s.size / 2, s.size / 2)
       ctx.restore()
     }
     return c

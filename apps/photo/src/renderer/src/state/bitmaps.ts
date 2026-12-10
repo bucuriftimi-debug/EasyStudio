@@ -93,21 +93,30 @@ export function isHeic(head: Uint8Array): boolean {
   return text.slice(4, 8) === 'ftyp' && /^(hei[cxms]|hev[cxms]|mif1|msf1)/.test(text.slice(8, 12)) && !text.includes('avif')
 }
 
-// ponytail: decodes on the main thread (a second or two per photo); move to a worker if it gets in the way.
-async function decodeHeic(blob: Blob): Promise<ImageData> {
-  const mod = await import('libheif-js/wasm-bundle')
-  const libheif = mod.default ?? mod
-  const images = new libheif.HeifDecoder().decode(new Uint8Array(await blob.arrayBuffer()))
-  if (!images.length) throw new Error('Not a HEIC picture')
-  try {
-    const w = images[0].get_width()
-    const h = images[0].get_height()
-    const target = new ImageData(w, h)
-    await new Promise<void>((resolve, reject) => images[0].display(target, (done) => (done ? resolve() : reject(new Error('HEIC decoding failed')))))
-    return target
-  } finally {
-    for (const im of images) im.free()
+let heicWorker: Worker | null = null
+let heicSeq = 0
+const heicJobs = new Map<number, { resolve: (img: ImageData) => void; reject: (e: Error) => void }>()
+
+/** HEIC is decoded in a worker (state/heic.worker.ts), so the window stays responsive. */
+function decodeHeic(blob: Blob): Promise<ImageData> {
+  if (!heicWorker) {
+    heicWorker = new Worker(new URL('./heic.worker.ts', import.meta.url), { type: 'module', name: 'easystudio-heic' })
+    heicWorker.onmessage = (e: MessageEvent<{ id: number; w?: number; h?: number; data?: ArrayBuffer; error?: string }>) => {
+      const job = heicJobs.get(e.data.id)
+      heicJobs.delete(e.data.id)
+      if (!job) return
+      if (e.data.error || !e.data.data) job.reject(new Error(e.data.error ?? 'HEIC decoding failed'))
+      else job.resolve(new ImageData(new Uint8ClampedArray(e.data.data), e.data.w!, e.data.h!))
+    }
   }
+  const id = ++heicSeq
+  return blob.arrayBuffer().then(
+    (buf) =>
+      new Promise<ImageData>((resolve, reject) => {
+        heicJobs.set(id, { resolve, reject })
+        heicWorker!.postMessage({ id, bytes: new Uint8Array(buf) }, [buf])
+      })
+  )
 }
 
 /** Decode an image file (PNG/JPG/WebP/HEIC/…) into a premultiplied bitmap, respecting EXIF rotation. */

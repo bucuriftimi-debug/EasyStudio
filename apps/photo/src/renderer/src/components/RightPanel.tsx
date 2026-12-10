@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { History, Layers, Shapes, SlidersHorizontal, Type, Wand2 } from 'lucide-react'
+import { History, Image, Layers, Shapes, SlidersHorizontal, Type, Wand2 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { activeLayer } from '../state/docOps'
 import { useDoc, useEditor } from '../state/store'
@@ -14,12 +14,12 @@ export function RightPanel() {
   const { t } = useTranslation()
   const doc = useDoc()
   const layer = doc ? activeLayer(doc) : undefined
-  const propsKind = layer?.type === 'text' ? 'text' : layer?.type === 'shape' ? 'shape' : null
+  const propsKind = layer?.type === 'text' ? 'text' : layer?.type === 'shape' ? 'shape' : layer?.type === 'raster' && layer.cell ? 'cell' : null
   const stored = useEditor((s) => s.panel)
   const panel: Panel = stored === 'props' && !propsKind ? 'adjust' : stored
 
   const tabs: { id: Panel; icon: ReactNode; label: string }[] = [
-    ...(propsKind ? [{ id: 'props' as Panel, icon: propsKind === 'text' ? <Type size={16} /> : <Shapes size={16} />, label: t(`panel.${propsKind}`) }] : []),
+    ...(propsKind ? [{ id: 'props' as Panel, icon: propsKind === 'text' ? <Type size={16} /> : propsKind === 'cell' ? <Image size={16} /> : <Shapes size={16} />, label: t(`panel.${propsKind}`) }] : []),
     { id: 'adjust', icon: <SlidersHorizontal size={16} />, label: t('panel.adjust') },
     { id: 'filters', icon: <Wand2 size={16} />, label: t('panel.filters') },
     { id: 'layers', icon: <Layers size={16} />, label: t('panel.layers') },

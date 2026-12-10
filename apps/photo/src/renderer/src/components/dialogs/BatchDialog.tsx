@@ -1,13 +1,13 @@
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CheckCircle2, FolderOpen, Images, Play } from 'lucide-react'
+import { CheckCircle2, Eye, FolderOpen, Images, Play } from 'lucide-react'
 import { Button, ColorButton, Modal, Segmented, Slider, Switch } from '@easystudio/ui'
 import { EXPORT_SIZES, IMAGE_FORMATS, type ImageFormat } from '@easystudio/core'
 import { LOOKS } from '@easystudio/gpu'
 import { ProBadge } from '@easystudio/license'
 import { prepareModels, setProgress as setAiProgress } from '../../ai/client'
 import { isElectron, pickFolder, pickImages, type PickedFile } from '../../platform'
-import { runBatch, type BatchResult } from '../../state/batch'
+import { previewBatch, runBatch, type BatchResult, type BatchSettings } from '../../state/batch'
 import { isPro, requirePro } from '../../state/pro'
 import { useEditor } from '../../state/store'
 
@@ -29,6 +29,8 @@ export function BatchDialog({ onClose }: { onClose: () => void }) {
   const [bgColor, setBgColor] = useState('#7b6bff')
   const [watermark, setWatermark] = useState('')
   const recent = useEditor((s) => s.recentColors)
+  const [preview, setPreview] = useState<string | null>(null)
+  const [previewing, setPreviewing] = useState(false)
   const [progress, setProgress] = useState<{ done: number; total: number; name: string } | null>(null)
   const [result, setResult] = useState<BatchResult | null>(null)
   const abort = useRef<AbortController | null>(null)
@@ -36,23 +38,48 @@ export function BatchDialog({ onClose }: { onClose: () => void }) {
   // A transparent result needs a format that can keep it.
   const outFormat: ImageFormat = removeBg && bgKind === 'transparent' && (format === 'jpeg' || format === 'pdf') ? 'png' : format
 
-  const start = async () => {
-    if (!files.length || !folder) return
-    if (files.length > FREE_BATCH && !isPro() && !requirePro(t('proFeature.batch', { count: FREE_BATCH }))) return
-    if (format === 'webp' && !requirePro(t('proFeature.webp'))) return
-    if (removeBg && !requirePro(t('proFeature.batchBg'))) return
+  /** The settings as chosen (downloads the AI model first if needed); null if cancelled. */
+  const settings = async (): Promise<BatchSettings | null> => {
+    if (format === 'webp' && !requirePro(t('proFeature.webp'))) return null
+    if (removeBg && !requirePro(t('proFeature.batchBg'))) return null
     let background = null
     if (removeBg) {
       const urls = await prepareModels(['matte'])
       setAiProgress(null)
-      if (!urls) return
+      if (!urls) return null
       background = { model: urls.matte, fill: bgKind === 'transparent' ? null : bgKind === 'white' ? '#ffffff' : bgColor }
     }
+    const longEdge = EXPORT_SIZES.find((s) => s.id === size)?.longEdge ?? 0
+    return { look: look || null, auto, longEdge, format: outFormat, quality, suffix, background, watermark }
+  }
+
+  const showPreview = async () => {
+    if (!files.length) return
+    const s = await settings()
+    if (!s) return
+    setPreviewing(true)
+    try {
+      const blob = await previewBatch(files[0], s)
+      setPreview((old) => {
+        if (old) URL.revokeObjectURL(old)
+        return URL.createObjectURL(blob)
+      })
+    } catch (e) {
+      console.error(e)
+    } finally {
+      setPreviewing(false)
+    }
+  }
+
+  const start = async () => {
+    if (!files.length || !folder) return
+    if (files.length > FREE_BATCH && !isPro() && !requirePro(t('proFeature.batch', { count: FREE_BATCH }))) return
+    const s = await settings()
+    if (!s) return
     abort.current = new AbortController()
     setResult(null)
     setProgress({ done: 0, total: files.length, name: '' })
-    const longEdge = EXPORT_SIZES.find((s) => s.id === size)?.longEdge ?? 0
-    const r = await runBatch(files, folder, { look: look || null, auto, longEdge, format: outFormat, quality, suffix, background, watermark }, (done, total, name) => setProgress({ done, total, name }), abort.current.signal)
+    const r = await runBatch(files, folder, s, (done, total, name) => setProgress({ done, total, name }), abort.current.signal)
     setResult(r)
   }
 
@@ -104,7 +131,13 @@ export function BatchDialog({ onClose }: { onClose: () => void }) {
               <Images size={15} /> {t('batch.choose')}
             </Button>
             <span className="field-hint">{files.length ? t('batch.chosen', { count: files.length }) : t('batch.none')}</span>
+            {files.length > 0 && (
+              <Button size="sm" variant="ghost" onClick={() => void showPreview()} disabled={previewing}>
+                <Eye size={14} /> {previewing ? t('batch.previewing') : t('batch.preview')}
+              </Button>
+            )}
           </div>
+          {preview && <img className="batch-preview" src={preview} alt={t('batch.preview')} />}
           {!isPro() && (
             <p className="field-hint">
               <ProBadge /> {t('batch.freeLimit', { count: FREE_BATCH })}

@@ -1,12 +1,14 @@
-import { useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { RotateCcw } from 'lucide-react'
-import { Button, Slider } from '@easystudio/ui'
+import { Button, Segmented, Slider } from '@easystudio/ui'
 import { ProBadge } from '@easystudio/license'
 import { curveValue, HSL_BANDS, type CurvePoint } from '@easystudio/gpu'
 import * as A from '../state/actions'
 import { isPro, requirePro } from '../state/pro'
-import { beginGesture, commit, endGesture } from '../state/store'
+import { beginGesture, commit, endGesture, getDoc } from '../state/store'
+import { getRenderer, syncSources } from '../gpuHost'
+import { layerSource } from '../state/gen'
 import * as ops from '../state/docOps'
 import type { Layer } from '../state/types'
 
@@ -18,12 +20,38 @@ const IDENTITY: CurvePoint[] = [
 
 const allowed = (t: (k: string) => string) => isPro() || requirePro(t('proFeature.curves'))
 
+type Channel = 'rgb' | 'r' | 'g' | 'b'
+const LINE: Record<Channel, string> = { rgb: 'var(--text-1)', r: '#ef4444', g: '#22c55e', b: '#3b82f6' }
+
+/** How many pixels of the layer have each brightness (64 bars, square-root scaled), or null. */
+function histogram(layer: Layer, channel: Channel): number[] | null {
+  const r = getRenderer()
+  const doc = getDoc()
+  if (!r || !doc) return null
+  syncSources(r, doc)
+  const px = r.readSource(layerSource(layer).id, 200)
+  if (!px) return null
+  const bins = new Array<number>(64).fill(0)
+  const d = px.data
+  for (let i = 0; i < d.length; i += 4) {
+    if (d[i + 3] < 8) continue
+    const v = channel === 'r' ? d[i] : channel === 'g' ? d[i + 1] : channel === 'b' ? d[i + 2] : 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]
+    bins[Math.min(63, v >> 2)]++
+  }
+  const max = Math.max(1, ...bins.map(Math.sqrt))
+  return bins.map((b) => Math.sqrt(b) / max)
+}
+
 /** Tone curve: drag points, click to add one, double-click to remove it. */
 export function CurvesEditor({ layer }: { layer: Layer }) {
   const { t } = useTranslation()
   const svg = useRef<SVGSVGElement>(null)
   const drag = useRef<number | null>(null)
-  const pts = layer.curve ?? IDENTITY
+  const [channel, setChannel] = useState<Channel>('rgb')
+  const pts = (channel === 'rgb' ? layer.curve : layer.curveChannels?.[channel]) ?? IDENTITY
+  const source = layer.type === 'raster' ? layer.bitmapId : layer.id
+  const hist = useMemo(() => histogram(layer, channel), [source, channel]) // eslint-disable-line react-hooks/exhaustive-deps
+  const histPath = hist ? `M0,${SIZE} ` + hist.map((v, i) => `L${((i + 0.5) * SIZE) / 64},${SIZE - v * SIZE * 0.9}`).join(' ') + ` L${SIZE},${SIZE} Z` : null
   const toPx = (p: CurvePoint) => [p[0] * SIZE, (1 - p[1]) * SIZE]
   const fromEvent = (e: React.PointerEvent): CurvePoint => {
     const r = svg.current!.getBoundingClientRect()
@@ -47,7 +75,7 @@ export function CurvesEditor({ layer }: { layer: Layer }) {
     svg.current!.setPointerCapture(e.pointerId)
     drag.current = i
     beginGesture()
-    A.setCurve(next)
+    A.setCurve(channel, next)
   }
   const move = (e: React.PointerEvent) => {
     const i = drag.current
@@ -58,7 +86,7 @@ export function CurvesEditor({ layer }: { layer: Layer }) {
     const lo = i === 0 ? 0 : next[i - 1][0] + 0.01
     const hi = i === next.length - 1 ? 1 : next[i + 1][0] - 0.01
     next[i] = [i === 0 ? 0 : i === next.length - 1 ? 1 : Math.min(hi, Math.max(lo, p[0])), p[1]]
-    A.setCurve(next)
+    A.setCurve(channel, next)
   }
   const up = () => {
     if (drag.current === null) return
@@ -70,11 +98,23 @@ export function CurvesEditor({ layer }: { layer: Layer }) {
     const p: CurvePoint = [(e.clientX - r.left) / r.width, 1 - (e.clientY - r.top) / r.height]
     const i = pts.findIndex((q) => Math.hypot(q[0] - p[0], q[1] - p[1]) < 0.05)
     if (i <= 0 || i >= pts.length - 1) return
-    commit(t('adjust.curves'), (d) => ops.updateLayer(d, layer.id, { curve: pts.filter((_, k) => k !== i) }))
+    beginGesture()
+    A.setCurve(channel, pts.filter((_, k) => k !== i))
+    endGesture(t('adjust.curves'))
   }
 
   return (
     <div className="curves">
+      <Segmented<Channel>
+        value={channel}
+        onChange={setChannel}
+        options={[
+          { value: 'rgb', label: 'RGB' },
+          { value: 'r', label: 'R' },
+          { value: 'g', label: 'G' },
+          { value: 'b', label: 'B' }
+        ]}
+      />
       <svg ref={svg} viewBox={`0 0 ${SIZE} ${SIZE}`} className="curves-box" onPointerDown={down} onPointerMove={move} onPointerUp={up} onDoubleClick={remove}>
         {[1, 2, 3].map((k) => (
           <g key={k} className="curves-grid">
@@ -82,8 +122,9 @@ export function CurvesEditor({ layer }: { layer: Layer }) {
             <line x1={0} y1={(k * SIZE) / 4} x2={SIZE} y2={(k * SIZE) / 4} />
           </g>
         ))}
+        {histPath && <path className="curves-hist" d={histPath} />}
         <line className="curves-diag" x1={0} y1={SIZE} x2={SIZE} y2={0} />
-        <path className="curves-line" d={path} />
+        <path className="curves-line" d={path} style={{ stroke: LINE[channel] }} />
         {pts.map((p, i) => {
           const [x, y] = toPx(p)
           return <circle key={i} className="curves-pt" cx={x} cy={y} r={5} />
@@ -92,7 +133,7 @@ export function CurvesEditor({ layer }: { layer: Layer }) {
       <div className="curves-foot">
         <span className="field-hint">{t('adjust.curvesHint')}</span>
         <ProBadge />
-        <Button size="sm" variant="ghost" disabled={!layer.curve} onClick={() => commit(t('adjust.curvesReset'), (d) => ops.updateLayer(d, layer.id, { curve: null }))}>
+        <Button size="sm" variant="ghost" disabled={!layer.curve && !layer.curveChannels} onClick={() => commit(t('adjust.curvesReset'), (d) => ops.updateLayer(d, layer.id, { curve: null, curveChannels: null }))}>
           <RotateCcw size={13} /> {t('adjust.curvesReset')}
         </Button>
       </div>

@@ -570,13 +570,14 @@ export function setAdjust(key: AdjustKey, value: number): void {
 
 export function resetAdjustments(): void {
   const l = activeLayer()
-  if (l) commit(t('history.resetAdjust'), (d) => ops.updateLayer(d, l.id, { adjust: {}, look: null, curve: null, hsl: null }))
+  if (l) commit(t('history.resetAdjust'), (d) => ops.updateLayer(d, l.id, { adjust: {}, look: null, curve: null, curveChannels: null, hsl: null }))
 }
 
-/** Tone curve of the active layer (during a gesture). */
-export function setCurve(curve: CurvePoint[] | null): void {
+/** A tone curve of the active layer (during a gesture): all channels, or red, green or blue. */
+export function setCurve(channel: 'rgb' | 'r' | 'g' | 'b', curve: CurvePoint[] | null): void {
   const l = activeLayer()
-  if (l) live(t('adjust.curves'), (d) => ops.updateLayer(d, l.id, { curve }))
+  if (!l) return
+  live(t('adjust.curves'), (d) => ops.updateLayer(d, l.id, (cur) => (channel === 'rgb' ? { curve } : { curveChannels: { ...cur.curveChannels, [channel]: curve } })))
 }
 
 /** One value of one HSL band (0 hue, 1 saturation, 2 luminance) of the active layer. */

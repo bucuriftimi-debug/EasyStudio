@@ -204,6 +204,7 @@ export function usedBitmapIds(doc: PhotoDoc): string[] {
   const out: string[] = []
   for (const l of doc.layers) {
     if (l.type === 'raster') out.push(l.bitmapId)
+    if (l.type === 'raster' && l.cell?.srcId) out.push(l.cell.srcId)
     if (l.mask) out.push(l.mask.bitmapId)
   }
   return out

@@ -70,6 +70,47 @@ function freeTemporary(): void {
   collectBitmaps(used)
 }
 
+/** One photo with every setting applied, `longEdge` px on its longest side. */
+async function renderPhoto(r: Renderer, f: PickedFile, s: BatchSettings, longEdge: number): Promise<OffscreenCanvas> {
+  const img = await decodeImage(new Blob([(await f.read()) as BlobPart]), Math.min(maxImageSize(), r.maxTextureSize))
+  const bm = addBitmap(img)
+  let layer = ops.createLayer(bm.id, bm.width, bm.height, f.name)
+  layer = { ...layer, adjust: s.auto ? autoValues(img) : {}, look: s.look ? { id: s.look, amount: 100 } : null }
+  let doc = ops.createDoc(f.name, bm.width, bm.height, layer)
+  uploadBitmap(r, getBitmap(bm.id)!)
+  if (s.background) {
+    const { alpha, w, h } = await ai.matte(s.background.model, await createImageBitmap(img))
+    const mask = addBitmap(alphaCanvas(alpha, w, h))
+    uploadBitmap(r, mask)
+    doc = ops.setMask(doc, layer.id, { bitmapId: mask.id, enabled: true })
+    if (s.background.fill) {
+      const fill = addBlankBitmap(bm.width, bm.height, s.background.fill)
+      uploadBitmap(r, fill)
+      doc = { ...doc, layers: [ops.createLayer(fill.id, bm.width, bm.height, f.name), ...doc.layers] }
+    }
+  }
+  const dims = scaleToLongEdge(bm.width, bm.height, longEdge)
+  const px = r.exportPixels(buildScene(doc), dims.w, dims.h, flattenFor(s.format))
+  const canvas = new OffscreenCanvas(px.w, px.h)
+  canvas.getContext('2d')!.putImageData(new ImageData(new Uint8ClampedArray(px.data.buffer), px.w, px.h), 0, 0)
+  if (s.watermark.trim()) drawWatermark(canvas, s.watermark.trim())
+  r.retain(new Set(), new Set())
+  return canvas
+}
+
+/** The first photo as it will come out (small), before running the whole batch. */
+export async function previewBatch(f: PickedFile, s: BatchSettings): Promise<Blob> {
+  const r = new Renderer(new OffscreenCanvas(16, 16))
+  try {
+    if (s.background) await aiReady()
+    const c = await renderPhoto(r, f, s, Math.min(s.longEdge || 900, 900))
+    return await c.convertToBlob({ type: 'image/png' })
+  } finally {
+    r.dispose()
+    freeTemporary()
+  }
+}
+
 export async function runBatch(
   files: PickedFile[],
   folder: string,
@@ -91,33 +132,11 @@ export async function runBatch(
       const f = files[i]
       onProgress(i, files.length, f.name)
       try {
-        const img = await decodeImage(new Blob([(await f.read()) as BlobPart]), Math.min(maxImageSize(), r.maxTextureSize))
-        const bm = addBitmap(img)
-        let layer = ops.createLayer(bm.id, bm.width, bm.height, f.name)
-        layer = { ...layer, adjust: s.auto ? autoValues(img) : {}, look: s.look ? { id: s.look, amount: 100 } : null }
-        let doc = ops.createDoc(f.name, bm.width, bm.height, layer)
-        uploadBitmap(r, getBitmap(bm.id)!)
-        if (s.background) {
-          const { alpha, w, h } = await ai.matte(s.background.model, await createImageBitmap(img))
-          const mask = addBitmap(alphaCanvas(alpha, w, h))
-          uploadBitmap(r, mask)
-          doc = ops.setMask(doc, layer.id, { bitmapId: mask.id, enabled: true })
-          if (s.background.fill) {
-            const fill = addBlankBitmap(bm.width, bm.height, s.background.fill)
-            uploadBitmap(r, fill)
-            doc = { ...doc, layers: [ops.createLayer(fill.id, bm.width, bm.height, f.name), ...doc.layers] }
-          }
-        }
-        const dims = scaleToLongEdge(bm.width, bm.height, s.longEdge)
-        const px = r.exportPixels(buildScene(doc), dims.w, dims.h, flattenFor(s.format))
-        const canvas = new OffscreenCanvas(px.w, px.h)
-        canvas.getContext('2d')!.putImageData(new ImageData(new Uint8ClampedArray(px.data.buffer), px.w, px.h), 0, 0)
-        if (s.watermark.trim()) drawWatermark(canvas, s.watermark.trim())
+        const canvas = await renderPhoto(r, f, s, s.longEdge)
         const blob = await encodeCanvas(canvas, s.format, s.quality)
         const name = `${baseName(f.name)}${s.suffix}.${fmt.ext}`
         const saved = await saveFile(blob, name, [{ name: fmt.label, extensions: [fmt.ext] }], folder + sep + name)
         if (!saved) throw new Error(t('batch.notSaved'))
-        r.retain(new Set(), new Set())
         res.done++
       } catch (e) {
         console.error(e)

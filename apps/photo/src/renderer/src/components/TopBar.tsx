@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Copy, Download, Eraser, Flag, Images, Smile, SmilePlus, ImagePlus, Info, Lightbulb, Maximize2, MessageSquareText, MousePointerClick, Redo2, Scissors, Settings2, Sparkles, Undo2, UserRound, WandSparkles } from 'lucide-react'
+import { Copy, Download, Eraser, Feather, Flag, Images, Smile, SmilePlus, ImagePlus, Info, Lightbulb, Maximize2, MessageSquareText, MousePointerClick, Redo2, Scissors, Settings2, Sparkles, Undo2, UserRound, WandSparkles } from 'lucide-react'
 import { Button, Menu, Segmented, type MenuItem } from '@easystudio/ui'
 import { canRedo, canUndo } from '@easystudio/core'
-import { AccountButton, PRIVACY_URL, ProButton, REPORT_URL, TERMS_URL } from '@easystudio/license'
+import { AccountButton, freeUsesLeft, PRIVACY_URL, ProButton, REPORT_URL, TERMS_URL, useLicense } from '@easystudio/license'
+import { FREE_AI_PER_DAY } from '../state/pro'
 import * as A from '../state/actions'
 import * as paint from '../state/paint'
 import * as AI from '../state/ai'
@@ -84,12 +85,16 @@ function AiMenu() {
   const doc = useDoc()
   const act = doc ? activeLayer(doc) : undefined
   const raster = act?.type === 'raster'
+  const pro = useLicense((s) => s.status.pro)
   const items: MenuItem[] = [
+    // Free version: how many AI tries are left today.
+    ...(pro ? [] : [{ label: t('ai.freeToday', { left: freeUsesLeft('ai', FREE_AI_PER_DAY), total: FREE_AI_PER_DAY }), disabled: true }, { separator: true }]),
     { label: t('assist.askMenu'), icon: <MessageSquareText />, kbd: 'Ctrl+K', onClick: () => set({ assistantOpen: 'ask' }) },
     { label: t('assist.suggestMenu'), icon: <Lightbulb />, onClick: () => set({ assistantOpen: 'suggest' }) },
     { label: t('assist.fillMenu'), icon: <ImagePlus />, disabled: !hasSel, onClick: () => set({ dialog: 'genfill' }) },
     { separator: true },
     { label: t('ai.removeBg'), icon: <Scissors />, disabled: !raster, onClick: () => void AI.removeBackground() },
+    { label: t('ai.refineMenu'), icon: <Feather />, disabled: !raster || !act?.mask, onClick: () => set({ dialog: 'refine' }) },
     { label: t('ai.changeBg'), icon: <Images />, disabled: !doc?.layers.some((l) => l.type === 'raster'), onClick: () => set({ dialog: 'background' }) },
     { label: t('ai.selectSubject'), icon: <UserRound />, onClick: () => void AI.selectSubject() },
     {
@@ -142,6 +147,7 @@ function MenuBar({ hasDoc }: { hasDoc: boolean }) {
         { label: t('menu.open'), kbd: 'Ctrl+O', onClick: () => void A.openDialog() },
         { label: t('menu.collage'), onClick: () => set({ dialog: 'collage' }) },
         { label: t('menu.batch'), onClick: () => set({ dialog: 'batch' }) },
+        { label: t('menu.socialPack'), disabled: nd, onClick: () => set({ dialog: 'socialpack' }) },
         ...(recent.length
           ? [
               { separator: true },

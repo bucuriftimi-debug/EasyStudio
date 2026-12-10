@@ -92,24 +92,51 @@ export function healPatch(px: Uint8ClampedArray, W: number, H: number, mask: Uin
     }
   }
 
-  // Colour difference between the spot's surroundings and the source's.
+  // The colour difference between the spot's surroundings and the source's surroundings is spread
+  // smoothly into the spot (a membrane: each pixel becomes the average of its neighbours), so the
+  // patch follows shading across the spot. Without a source this fills the spot from its edges.
   const shift = best ? best.dy * W + best.dx : 0
-  const diff = [0, 0, 0]
-  for (const i of ring) for (let c = 0; c < 3; c++) diff[c] += px[i * 4 + c] - (best ? px[(i + shift) * 4 + c] : 0)
-  for (let c = 0; c < 3; c++) diff[c] /= ring.length
-
-  for (let y = Math.max(0, y0 - 2); y <= Math.min(H - 1, y1 + 2); y++) {
-    for (let x = Math.max(0, x0 - 2); x <= Math.min(W - 1, x1 + 2); x++) {
-      const i = y * W + x
+  const rx0 = Math.max(0, x0 - 2)
+  const ry0 = Math.max(0, y0 - 2)
+  const rw = Math.min(W - 1, x1 + 2) - rx0 + 1
+  const rh = Math.min(H - 1, y1 + 2) - ry0 + 1
+  const D = new Float32Array(rw * rh * 3)
+  const unknown = new Uint8Array(rw * rh)
+  const mean = [0, 0, 0]
+  for (const i of ring) for (let c = 0; c < 3; c++) mean[c] += (px[i * 4 + c] - (best ? px[(i + shift) * 4 + c] : 0)) / ring.length
+  for (let y = 0; y < rh; y++)
+    for (let x = 0; x < rw; x++) {
+      const i = (ry0 + y) * W + rx0 + x
+      const k = y * rw + x
+      unknown[k] = mask[i] > 8 ? 1 : 0
+      for (let c = 0; c < 3; c++) D[k * 3 + c] = unknown[k] ? mean[c] : px[i * 4 + c] - (best ? px[(i + shift) * 4 + c] : 0)
+    }
+  const iterations = Math.min(400, side * 3)
+  for (let it = 0; it < iterations; it++)
+    for (let y = 0; y < rh; y++)
+      for (let x = 0; x < rw; x++) {
+        const k = y * rw + x
+        if (!unknown[k]) continue
+        for (let c = 0; c < 3; c++) {
+          let sum = 0
+          let n = 0
+          if (x > 0) (sum += D[(k - 1) * 3 + c]), n++
+          if (x < rw - 1) (sum += D[(k + 1) * 3 + c]), n++
+          if (y > 0) (sum += D[(k - rw) * 3 + c]), n++
+          if (y < rh - 1) (sum += D[(k + rw) * 3 + c]), n++
+          D[k * 3 + c] = sum / n
+        }
+      }
+  for (let y = 0; y < rh; y++)
+    for (let x = 0; x < rw; x++) {
+      const i = (ry0 + y) * W + rx0 + x
       const a = mask[i] / 255
       if (a <= 0) continue
-      const p = i * 4
+      const k = y * rw + x
       const q = i + shift
       const inside = !!best && q >= 0 && q < W * H
-      // No room for a source (tiny picture): the average colour around the spot.
-      for (let c = 0; c < 3; c++) px[p + c] = px[p + c] * (1 - a) + ((inside ? px[q * 4 + c] : 0) + diff[c]) * a
+      for (let c = 0; c < 3; c++) px[i * 4 + c] = px[i * 4 + c] * (1 - a) + ((inside ? px[q * 4 + c] : 0) + D[k * 3 + c]) * a
     }
-  }
   return true
 }
 

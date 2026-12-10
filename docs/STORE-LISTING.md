@@ -21,8 +21,9 @@ Capturile de ecran sunt în `.cache\store-shots\`. Le face `node tools\store-sho
 EasyStudio Photo is an easy photo editor for everyone: open a picture, fix it, add text and share it. Everything runs on your graphics card, so it stays fast even with big photos.
 
 • AI tools that run on your PC after a one-time model download: remove the background, select a person or an object with one click, erase unwanted objects, retouch portraits and enlarge photos 2× or 4×
-• 26 ready-made templates for social media posts, stories, video thumbnails, business and cards
-• Photo collages with 9 layouts, spacing and rounded corners
+• 46 ready-made templates for social media posts, stories, video thumbnails, business and cards
+• Export for social media: every common shape at once
+• Photo collages with 9 layouts: zoom, move and swap each photo in its cell
 • Change the background: colour, gradient, your own picture or blur, with a soft shadow or a sticker outline
 • Retouch tool: remove spots and red eyes in one click, and straighten crooked photos
 • Edit a whole folder at once: the same filter, auto-fix, size and watermark for every photo
@@ -49,12 +50,12 @@ Easy photo editor with AI on your PC: remove backgrounds, erase objects, templat
 **What's new in this version**
 
 ```
-• Change the background: colour, gradient, picture or blur, with shadow and sticker outline
+• 20 new templates (46 in all) and export for social media in every shape at once
+• Change the background, and refine the cut-out edges so hair looks natural
+• Editable collages: zoom, move and swap the photos
 • New Retouch tool for spots and red eyes, and straightening while cropping
-• iPhone photos (HEIC) open directly
-• Curves and colour-by-colour (HSL) adjustments (Pro)
-• Text on an arc and gradient text
-• Copy button, PDF export, watermark and background removal in batch editing
+• Curves (also per colour channel) and colour-by-colour (HSL) adjustments (Pro)
+• Text on an arc and gradient text, Copy button, PDF export, iPhone photos (HEIC)
 ```
 
 **Product features** (one per line)
@@ -64,7 +65,7 @@ Remove backgrounds with one click
 Erase unwanted objects with AI
 Retouch portraits and whiten teeth
 Enlarge photos 2× and 4×
-26 templates for posts, stories and thumbnails
+46 templates for posts, stories and thumbnails
 Photo collages with 9 layouts
 Change the background in one click
 Remove spots and red eyes
@@ -95,8 +96,9 @@ photo templates
 EasyStudio Photo e un editor foto ușor, pentru oricine: deschizi o poză, o îmbunătățești, pui text și o trimiți mai departe. Totul rulează pe placa video, așa că merge repede chiar și cu poze mari.
 
 • Unelte AI care rulează pe calculatorul tău, după o descărcare unică a modelului: scoți fundalul, selectezi o persoană sau un obiect dintr-un click, ștergi obiecte nedorite, retușezi portrete și mărești pozele de 2× sau 4×
-• 26 de șabloane gata făcute: postări și story-uri pentru rețele sociale, miniaturi video, afaceri și felicitări
-• Colaje de poze cu 9 aranjamente, spațiu între poze și colțuri rotunjite
+• 46 de șabloane gata făcute: postări și story-uri pentru rețele sociale, miniaturi video, afaceri și felicitări
+• Export pentru rețele sociale: toate formele obișnuite deodată
+• Colaje de poze cu 9 aranjamente: mărești, muți și schimbi fiecare poză în celula ei
 • Schimbi fundalul: culoare, degradeu, imaginea ta sau estompare, cu umbră fină sau contur de autocolant
 • Unealta Retuș: scoți pete și ochi roșii dintr-un click și îndrepți pozele strâmbe
 • Editezi un folder întreg deodată: același filtru, corectare automată, mărime și text pe fiecare poză
@@ -123,12 +125,12 @@ Editor foto ușor, cu AI pe calculatorul tău: scoți fundalul, ștergi obiecte,
 **What's new in this version**
 
 ```
-• Schimbi fundalul: culoare, degradeu, imagine sau estompare, cu umbră și contur de autocolant
+• 20 de șabloane noi (46 în total) și export pentru rețele sociale în toate formele deodată
+• Schimbi fundalul și rafinezi marginile decupajului, ca părul să arate natural
+• Colaje editabile: mărești, muți și schimbi pozele între ele
 • Unealta nouă Retuș, pentru pete și ochi roșii, plus îndreptarea pozelor la Decupare
-• Pozele de pe iPhone (HEIC) se deschid direct
-• Curbe și reglaj culoare cu culoare (HSL) (Pro)
-• Text în arc și text în degradeu
-• Butonul Copiază, export PDF, text pe poze și scoaterea fundalului la editarea în lot
+• Curbe (și pe fiecare canal de culoare) și reglaj culoare cu culoare (HSL) (Pro)
+• Text în arc și în degradeu, butonul Copiază, export PDF, poze de pe iPhone (HEIC)
 ```
 
 **Product features**
@@ -138,7 +140,7 @@ Scoți fundalul dintr-un click
 Ștergi obiecte nedorite cu AI
 Retușezi portrete și albești dinții
 Mărești pozele de 2× și 4×
-26 de șabloane pentru postări, story-uri și miniaturi
+46 de șabloane pentru postări, story-uri și miniaturi
 Colaje de poze cu 9 aranjamente
 Schimbi fundalul dintr-un click
 Scoți pete și ochi roșii

@@ -8,6 +8,8 @@ import * as A from '../state/actions'
 import * as paint from '../state/paint'
 import * as AI from '../state/ai'
 import { healStroke, redEyeAt } from '../state/heal'
+import { cellSwapTarget, swapCells } from '../state/collage'
+import { cancelGesture } from '../state/store'
 import { activeLayer, updateLayer } from '../state/docOps'
 import { beginGesture, endGesture, fitView, getDoc, live, useEditor, zoomTo } from '../state/store'
 import type { PhotoDoc, SelOp } from '../state/types'
@@ -402,9 +404,16 @@ export function CanvasView() {
     const s = get()
     const m = toDoc(s.view, local(e))
     switch (d.kind) {
-      case 'move':
-        endGesture(t('history.move'))
+      case 'move': {
+        // A collage photo dropped onto another cell: swap the two photos instead of moving.
+        const base = s.gestureBase
+        const target = base && base.layers.find((l) => l.id === d.id && l.type === 'raster' && l.cell) ? cellSwapTarget(base, d.id, m) : null
+        if (target) {
+          cancelGesture()
+          swapCells(d.id, target)
+        } else endGesture(t('history.move'))
         break
+      }
       case 'scale':
         // Text and shapes: turn the stretch into a real font size / box size (stays crisp).
         live(t('history.scale'), (dd) => A.bakeScale(dd, d.id))

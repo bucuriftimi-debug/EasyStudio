@@ -40,14 +40,15 @@ uniform float uTemperature, uTint, uHue, uSaturation, uVibrance;
 uniform float uFade, uMono, uSplitAmount, uVignette, uGrain;
 uniform vec3 uSplitShadow, uSplitHighlight;
 uniform float uUseCurve, uUseHsl;
-uniform float uCurve[17];
+uniform float uCurve[68];
 uniform float uHsl[24];
 out vec4 outColor;
 ${COMMON}
-float curveAt(float x) {
+// Curve 0 = all channels, 1 = red, 2 = green, 3 = blue.
+float curveAt(int ch, float x) {
   float f = clamp(x, 0.0, 1.0) * 16.0;
-  int i = min(int(f), 15);
-  return mix(uCurve[i], uCurve[i + 1], f - float(i));
+  int i = min(int(f), 15) + ch * 17;
+  return mix(uCurve[i], uCurve[i + 1], fract(f) + (f >= 16.0 ? 1.0 : 0.0));
 }
 vec3 rgb2hsv(vec3 c) {
   vec4 K = vec4(0.0, -1.0 / 3.0, 2.0 / 3.0, -1.0);
@@ -119,7 +120,7 @@ void main() {
     c = mix(c, vec3(0.5), -uContrast * 0.55);
   }
 
-  if (uUseCurve > 0.5) c = vec3(curveAt(c.r), curveAt(c.g), curveAt(c.b));
+  if (uUseCurve > 0.5) c = vec3(curveAt(1, curveAt(0, c.r)), curveAt(2, curveAt(0, c.g)), curveAt(3, curveAt(0, c.b)));
 
   if (uHue != 0.0) c = hueRotate(c, uHue * 3.14159265);
 

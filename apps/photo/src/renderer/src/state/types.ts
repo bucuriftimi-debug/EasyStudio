@@ -28,16 +28,31 @@ interface LayerBase {
   adjust: AdjustValues
   /** Tone curve (Advanced mode, Pro). */
   curve?: CurvePoint[] | null
+  /** Curves of the red, green and blue channels. */
+  curveChannels?: { r?: CurvePoint[] | null; g?: CurvePoint[] | null; b?: CurvePoint[] | null } | null
   /** HSL colour bands (Advanced mode, Pro). */
   hsl?: HslValues | null
   look: Look | null
   mask?: LayerMask | null
 }
 
+/** A collage cell: the whole photo is kept, the layer shows the part chosen with zoom and position. */
+export interface CellInfo {
+  /** Bitmap of the whole photo ('' = empty cell). */
+  srcId: string
+  /** 1 = the photo just covers the cell. */
+  zoom: number
+  /** -1…1: which part of the photo shows (0 = centre). */
+  x: number
+  y: number
+  radius: number
+}
+
 export interface RasterLayer extends LayerBase {
   type: 'raster'
   /** Pixel data id in the bitmap store (immutable; editing pixels creates a new bitmap). */
   bitmapId: string
+  cell?: CellInfo
 }
 
 export type { TextStyle }
@@ -91,7 +106,7 @@ export interface PhotoDoc {
 export type Tool = 'move' | 'select' | 'crop' | 'brush' | 'eraser' | 'clone' | 'magic' | 'heal' | 'fill' | 'text' | 'shape' | 'eyedropper' | 'hand'
 export type Mode = 'simple' | 'pro'
 export type Panel = 'props' | 'adjust' | 'filters' | 'layers' | 'history'
-export type DialogId = 'new' | 'resize' | 'canvas' | 'export' | 'about' | 'selmodify' | 'aisettings' | 'genfill' | 'collage' | 'batch' | 'retouch' | 'background' | null
+export type DialogId = 'new' | 'resize' | 'canvas' | 'export' | 'about' | 'selmodify' | 'aisettings' | 'genfill' | 'collage' | 'batch' | 'retouch' | 'background' | 'refine' | 'socialpack' | null
 
 export type SelectShape = 'rect' | 'ellipse' | 'lasso' | 'wand' | 'object'
 export type FillKind = 'bucket' | 'gradient'

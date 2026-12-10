@@ -17,7 +17,7 @@ export function AdjustPanel() {
   const [closed, setClosed] = useState<Record<string, boolean>>({})
   const layer = doc ? activeLayer(doc) : undefined
   if (!layer) return <p className="empty">{t('adjust.noLayer')}</p>
-  const hasChanges = Object.keys(layer.adjust).length > 0 || !!layer.look || !!layer.curve || !!layer.hsl
+  const hasChanges = Object.keys(layer.adjust).length > 0 || !!layer.look || !!layer.curve || !!layer.curveChannels || !!layer.hsl
 
   return (
     <div className="adjust">

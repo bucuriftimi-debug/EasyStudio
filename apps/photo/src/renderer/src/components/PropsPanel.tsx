@@ -5,7 +5,8 @@ import { Button, ColorButton, Popover, Segmented, Slider, Switch } from '@easyst
 import * as A from '../state/actions'
 import { activeLayer } from '../state/docOps'
 import { beginGesture, endGesture, rememberColor, useDoc, useEditor } from '../state/store'
-import type { ShapeKind, ShapeLayer, ShapeStyle, TextLayer, TextStyle } from '../state/types'
+import type { RasterLayer, ShapeKind, ShapeLayer, ShapeStyle, TextLayer, TextStyle } from '../state/types'
+import { reframeCell, replaceCellPhoto, swapCells } from '../state/collage'
 import { BUNDLED_FONTS, fontWeights, loadSystemFonts } from '../fonts'
 import { SHAPE_ICONS } from './ToolOptions'
 import { STYLE_PRESETS } from '../state/textStyles'
@@ -16,6 +17,7 @@ export function PropsPanel() {
   const layer = doc ? activeLayer(doc) : undefined
   if (layer?.type === 'text') return <TextProps layer={layer} />
   if (layer?.type === 'shape') return <ShapeProps layer={layer} />
+  if (layer?.type === 'raster' && layer.cell) return <CellProps layer={layer} />
   return <p className="empty">{t('tool.textHint')}</p>
 }
 
@@ -43,6 +45,42 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
     <div className="props-row">
       <span>{label}</span>
       <div className="props-row-ctl">{children}</div>
+    </div>
+  )
+}
+
+/* ------------------------------ collage cell ------------------------------ */
+
+function CellProps({ layer }: { layer: RasterLayer }) {
+  const { t } = useTranslation()
+  const doc = useDoc()!
+  const c = layer.cell!
+  const others = doc.layers.filter((l) => l.type === 'raster' && l.cell && l.id !== layer.id)
+  const slider = (label: string, value: number, min: number, max: number, set: (v: number) => void) => (
+    <Slider label={label} min={min} max={max} value={value} onStart={beginGesture} onChange={set} onCommit={() => endGesture(t('history.reframe'))} />
+  )
+  return (
+    <div className="props">
+      <Section title={t('cell.title')}>
+        {slider(t('cell.zoom'), Math.round(c.zoom * 100), 100, 400, (v) => reframeCell(layer.id, { zoom: v / 100 }))}
+        {slider(t('cell.x'), Math.round(c.x * 100), -100, 100, (v) => reframeCell(layer.id, { x: v / 100 }))}
+        {slider(t('cell.y'), Math.round(c.y * 100), -100, 100, (v) => reframeCell(layer.id, { y: v / 100 }))}
+        <Button size="sm" onClick={() => void replaceCellPhoto(layer.id)}>
+          {c.srcId ? t('cell.replace') : t('cell.add')}
+        </Button>
+      </Section>
+      {others.length > 0 && (
+        <Section title={t('cell.swap')}>
+          <div className="chips">
+            {others.map((l) => (
+              <button key={l.id} type="button" className="chip" data-tip={l.name} onClick={() => swapCells(layer.id, l.id)}>
+                {l.name.length > 14 ? l.name.slice(0, 13) + '…' : l.name}
+              </button>
+            ))}
+          </div>
+          <p className="field-hint">{t('cell.dragHint')}</p>
+        </Section>
+      )}
     </div>
   )
 }
