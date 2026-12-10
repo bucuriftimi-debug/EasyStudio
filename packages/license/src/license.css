@@ -100,6 +100,15 @@ button.es-pro-active {
 button.es-pro-active:hover {
   background: rgba(245, 181, 68, 0.12);
 }
+.es-pro-price {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  color: var(--text-1);
+  font-weight: 600;
+  font-size: 13px;
+}
 .es-legal {
   display: flex;
   flex-wrap: wrap;

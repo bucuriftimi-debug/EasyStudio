@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Download, Eraser, Flag, Images, Smile, SmilePlus, ImagePlus, Info, Lightbulb, Maximize2, MessageSquareText, MousePointerClick, Redo2, Scissors, Settings2, Sparkles, Undo2, UserRound, WandSparkles } from 'lucide-react'
+import { Copy, Download, Eraser, Flag, Images, Smile, SmilePlus, ImagePlus, Info, Lightbulb, Maximize2, MessageSquareText, MousePointerClick, Redo2, Scissors, Settings2, Sparkles, Undo2, UserRound, WandSparkles } from 'lucide-react'
 import { Button, Menu, Segmented, type MenuItem } from '@easystudio/ui'
 import { canRedo, canUndo } from '@easystudio/core'
 import { AccountButton, PRIVACY_URL, ProButton, REPORT_URL, TERMS_URL } from '@easystudio/license'
@@ -61,6 +61,9 @@ export function TopBar() {
             </Button>
             <Button icon variant="ghost" tip={t('top.redo')} disabled={!redoOk} onClick={redo}>
               <Redo2 size={17} />
+            </Button>
+            <Button variant="ghost" size="sm" tip={t('top.copyTip')} onClick={() => void A.copyToClipboard()}>
+              <Copy size={15} /> {t('top.copy')}
             </Button>
             <Button variant="primary" onClick={() => set({ dialog: 'export' })}>
               <Download size={16} />

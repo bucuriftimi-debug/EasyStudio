@@ -270,6 +270,7 @@ Teste (după `node_modules\electron\dist\electron.exe apps\video --selftest --se
 
 | Ce | Test (`...electron.exe apps\<app> --selftest ... --selftest-script <fișier>`) |
 |---|---|
+| Funcțiile 1.4 (curbe, HSL, text în arc, copiere, reamintirea Pro) | `tools\selftest-photo-14.js` (foto, `--license free`) |
 | Funcțiile 1.3 (HEIC, fundal, retuș, îndreptare, PDF, lot) | `tools\selftest-photo-13.js` (foto, `--license pro --selftest-image .cache\testimg\example.heic`; folderul `.cache\tmp\v13-out` trebuie să existe) |
 | Colaj | `tools\selftest-collage.js` (foto, `--license free`) |
 | Retușare portret, albire | `tools\selftest-retouch.js` (foto, `--license pro --selftest-image .cache\testimg\photo.png`) |

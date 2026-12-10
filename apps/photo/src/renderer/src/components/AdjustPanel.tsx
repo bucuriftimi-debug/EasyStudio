@@ -6,6 +6,7 @@ import { ADJUSTMENTS, type AdjustGroup } from '@easystudio/gpu'
 import * as A from '../state/actions'
 import { activeLayer } from '../state/docOps'
 import { beginGesture, endGesture, useDoc, useEditor } from '../state/store'
+import { CurvesEditor, HslEditor } from './CurvesEditor'
 
 const GROUPS: AdjustGroup[] = ['light', 'color', 'effects']
 
@@ -16,7 +17,7 @@ export function AdjustPanel() {
   const [closed, setClosed] = useState<Record<string, boolean>>({})
   const layer = doc ? activeLayer(doc) : undefined
   if (!layer) return <p className="empty">{t('adjust.noLayer')}</p>
-  const hasChanges = Object.keys(layer.adjust).length > 0 || !!layer.look
+  const hasChanges = Object.keys(layer.adjust).length > 0 || !!layer.look || !!layer.curve || !!layer.hsl
 
   return (
     <div className="adjust">
@@ -57,6 +58,24 @@ export function AdjustPanel() {
           </section>
         )
       })}
+      {mode === 'pro' && (
+        <>
+          <section className="group">
+            <button type="button" className="group-head" onClick={() => setClosed((c) => ({ ...c, curves: !c.curves }))}>
+              <span>{t('adjust.curves')}</span>
+              <ChevronDown size={15} className={closed.curves ? 'rot' : ''} />
+            </button>
+            {!closed.curves && <CurvesEditor layer={layer} />}
+          </section>
+          <section className="group">
+            <button type="button" className="group-head" onClick={() => setClosed((c) => ({ ...c, hsl: !c.hsl }))}>
+              <span>{t('adjust.hsl')}</span>
+              <ChevronDown size={15} className={closed.hsl ? 'rot' : ''} />
+            </button>
+            {!closed.hsl && <HslEditor layer={layer} />}
+          </section>
+        </>
+      )}
       {mode === 'simple' && <p className="hint-box">{t('adjust.proHint')}</p>}
     </div>
   )

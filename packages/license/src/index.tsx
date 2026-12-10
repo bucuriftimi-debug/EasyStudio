@@ -78,6 +78,12 @@ const STRINGS = {
       terms: 'Terms of use',
       report: 'Report a problem',
       reportAi: 'Report a problem with AI results…',
+      oneTime: 'One payment, yours forever. No subscription.',
+      oneTimePrice: '{{price}} once, yours forever. No subscription.',
+      nudgeTitle: 'Enjoying {{app}}?',
+      nudgeText: 'Pro removes every limit: unlimited AI, full-size export, all templates. One payment, yours forever.',
+      nudgeTextPrice: 'Pro removes every limit: unlimited AI, full-size export, all templates. {{price}} once, yours forever.',
+      nudgeSee: 'See Pro',
       trialTry_one: 'Try free for {{count}} day',
       trialTry_other: 'Try free for {{count}} days',
       trialStarted_one: 'Pro is on for {{count}} day. Enjoy!',
@@ -134,6 +140,12 @@ const STRINGS = {
       terms: 'Termeni de utilizare',
       report: 'Raportează o problemă',
       reportAi: 'Raportează o problemă cu rezultatele AI…',
+      oneTime: 'O singură plată, al tău pentru totdeauna. Fără abonament.',
+      oneTimePrice: '{{price}} o singură dată, al tău pentru totdeauna. Fără abonament.',
+      nudgeTitle: 'Îți place {{app}}?',
+      nudgeText: 'Pro scoate toate limitele: AI nelimitat, export la mărime completă, toate șabloanele. O singură plată, pentru totdeauna.',
+      nudgeTextPrice: 'Pro scoate toate limitele: AI nelimitat, export la mărime completă, toate șabloanele. {{price}} o singură dată, pentru totdeauna.',
+      nudgeSee: 'Vezi Pro',
       trialTry_one: 'Încearcă gratuit {{count}} zi',
       trialTry_few: 'Încearcă gratuit {{count}} zile',
       trialTry_other: 'Încearcă gratuit {{count}} de zile',
@@ -388,6 +400,7 @@ export function ProDialog({ app, benefits }: ProDialogProps) {
           <p className="es-pro-needs">{dialog.limit ? t('license.freeUsedUp') : t('license.needs', { feature: dialog.feature })}</p>
         )}
         {!done && <p className="es-pro-intro">{status.trial ? t('license.trialLeft', { count: trialDaysLeft(status) }) : t('license.intro')}</p>}
+        {!done && <p className="es-pro-price">{status.price ? t('license.oneTimePrice', { price: status.price }) : t('license.oneTime')}</p>}
         <ul className="es-pro-list">
           {benefits.map((b) => (
             <li key={b}>
@@ -512,4 +525,4 @@ export function AccountDialog({ app, version }: { app: string; version?: string 
   )
 }
 
-export { initEngagement, maybeAskReview, noteSuccess, ReviewPrompt, shouldAskReview, WhatsNewDialog } from './engage'
+export { initEngagement, maybeAskReview, maybeSuggestPro, noteSuccess, ProNudge, ReviewPrompt, shouldAskReview, shouldSuggestPro, WhatsNewDialog } from './engage'

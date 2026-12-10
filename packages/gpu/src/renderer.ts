@@ -13,7 +13,10 @@ import {
   VS_DAB,
   VS_FULLSCREEN
 } from './shaders'
-import { NEUTRAL_EFFECTS, isNeutral, type EffectParams } from './effects'
+import { CURVE_SAMPLES, NEUTRAL_EFFECTS, isNeutral, type EffectParams } from './effects'
+
+const IDENTITY_CURVE = Array.from({ length: CURVE_SAMPLES }, (_, i) => i / (CURVE_SAMPLES - 1))
+const NO_HSL = new Array<number>(24).fill(0)
 import { blendIndex, type BlendMode } from './blend'
 
 export interface RenderLayer {
@@ -328,6 +331,10 @@ export class Renderer {
       .f3('uSplitHighlight', e.splitHighlight)
       .f1('uVignette', e.vignette)
       .f1('uGrain', e.grain)
+      .f1('uUseCurve', e.curve ? 1 : 0)
+      .fv('uCurve', e.curve ?? IDENTITY_CURVE)
+      .f1('uUseHsl', e.hsl ? 1 : 0)
+      .fv('uHsl', e.hsl ?? NO_HSL)
     this.draw(out, out.w, out.h)
   }
 

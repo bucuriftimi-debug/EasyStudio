@@ -16,7 +16,7 @@ export function getRenderer(): Renderer | null {
 }
 
 export function layerEffects(l: Layer) {
-  return toEffectParams(l.adjust, l.look?.id, l.look?.amount ?? 100)
+  return toEffectParams(l.adjust, l.look?.id, l.look?.amount ?? 100, { curve: l.curve, hsl: l.hsl })
 }
 
 export function buildScene(doc: PhotoDoc, compare = false): RenderScene {

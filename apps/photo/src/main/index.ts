@@ -1,4 +1,4 @@
-import { app, BrowserWindow, dialog, ipcMain, Menu, net, protocol, shell } from 'electron'
+import { app, BrowserWindow, clipboard, ClipboardItem, dialog, ipcMain, Menu, net, protocol, shell } from 'electron'
 import { access, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { accessSync, constants, createWriteStream, existsSync, mkdirSync, statSync } from 'node:fs'
 import { basename, dirname, join, normalize, sep } from 'node:path'
@@ -201,6 +201,12 @@ ipcMain.on('doc:dirty', (_e, d: boolean) => {
   dirty = d
 })
 ipcMain.handle('app:info', () => ({ version: app.getVersion(), dataDir: DATA }))
+
+// A PNG for the clipboard (works even when the window is not focused, unlike the web API).
+ipcMain.handle('clipboard:image', async (_e, png: Uint8Array) => {
+  await clipboard.write([new ClipboardItem({ 'image/png': new Blob([Buffer.from(png)], { type: 'image/png' }) })])
+  return true
+})
 
 /* ------------------------------ AI models ------------------------------ */
 

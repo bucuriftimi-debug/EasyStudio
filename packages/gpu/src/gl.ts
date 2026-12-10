@@ -65,6 +65,10 @@ export class Program {
     this.gl.uniform1f(this.loc(name), v)
     return this
   }
+  fv(name: string, v: readonly number[]): this {
+    this.gl.uniform1fv(this.loc(name), v)
+    return this
+  }
   f2(name: string, a: number, b: number): this {
     this.gl.uniform2f(this.loc(name), a, b)
     return this

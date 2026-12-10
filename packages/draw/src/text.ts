@@ -26,6 +26,11 @@ export interface TextStyle {
   bgEnabled: boolean
   bgRadius: number
   bgPadding: number
+  /** Bend into an arc: -100 (a smile) … 100 (a rainbow). The lines are joined on one arc. */
+  curve?: number
+  /** Fill from `color` (top) to `color2` (bottom). */
+  gradient?: boolean
+  color2?: string
 }
 
 export const DEFAULT_TEXT: TextStyle = {
@@ -86,6 +91,8 @@ const scratch = new OffscreenCanvas(1, 1).getContext('2d')!
 
 interface TextLayout {
   lines: string[]
+  /** Arc text: angle of the whole line (radians, signed) and radius. */
+  arc: { angle: number; radius: number; width: number } | null
   lh: number
   contentW: number
   contentH: number
@@ -99,15 +106,25 @@ function layoutText(s: TextStyle): TextLayout {
   scratch.font = fontString(s)
   scratch.letterSpacing = `${s.letterSpacing}px`
   const raw = s.uppercase ? s.text.toUpperCase() : s.text
-  const lines = (raw.length ? raw : ' ').split('\n')
+  const curve = Math.max(-100, Math.min(100, s.curve ?? 0))
+  const lines = curve ? [(raw.length ? raw : ' ').replace(/\s*\n\s*/g, ' ')] : (raw.length ? raw : ' ').split('\n')
   const widths = lines.map((l) => scratch.measureText(l.length ? l : ' ').width)
   const lh = s.size * s.lineHeight
-  const contentW = Math.max(s.size * 0.3, ...widths)
-  const contentH = lh * lines.length
+  let contentW = Math.max(s.size * 0.3, ...widths)
+  let contentH = lh * lines.length
+  let arc: TextLayout['arc'] = null
+  if (curve) {
+    // The whole line covers up to half a circle; the box holds the arc's chord and its rise.
+    const angle = (curve / 100) * Math.PI
+    const radius = widths[0] / Math.abs(angle)
+    arc = { angle, radius, width: widths[0] }
+    contentW = 2 * radius * Math.sin(Math.abs(angle) / 2) + s.size
+    contentH = radius * (1 - Math.cos(angle / 2)) + lh
+  }
   const bgPad = s.bgEnabled ? s.bgPadding : 0
   const shadow = s.shadowBlur > 0 || s.shadowX || s.shadowY ? s.shadowBlur * 1.5 + Math.max(Math.abs(s.shadowX), Math.abs(s.shadowY)) : 0
   const pad = Math.ceil(bgPad + Math.max(s.strokeWidth, 0) + shadow + 4)
-  return { lines, lh, contentW, contentH, pad, bgPad, w: Math.ceil(contentW + pad * 2), h: Math.ceil(contentH + pad * 2) }
+  return { lines, arc, lh, contentW, contentH, pad, bgPad, w: Math.ceil(contentW + pad * 2), h: Math.ceil(contentH + pad * 2) }
 }
 
 /** Logical size of a text layer (document px at scale 1). */
@@ -142,22 +159,54 @@ export function renderText(s: TextStyle, scale: number): OffscreenCanvas {
     ctx.shadowOffsetX = on ? s.shadowX * scale : 0
     ctx.shadowOffsetY = on ? s.shadowY * scale : 0
   }
-  L.lines.forEach((line, i) => {
-    const y = L.pad + L.lh * i + L.lh / 2
+  // Gradient from the top to the bottom of the text (of each letter on an arc).
+  const fillStyle = (y0: number, y1: number): string | CanvasGradient => {
+    if (!s.gradient) return s.color
+    const g = ctx.createLinearGradient(0, y0, 0, y1)
+    g.addColorStop(0, s.color)
+    g.addColorStop(1, s.color2 ?? s.color)
+    return g
+  }
+  const drawPiece = (text: string, x: number, y: number, y0 = L.pad, y1 = L.pad + L.contentH) => {
     if (s.strokeWidth > 0) {
       setShadow(hasShadow)
       ctx.lineJoin = 'round'
       ctx.miterLimit = 2
       ctx.lineWidth = s.strokeWidth * (s.fill ? 2 : 1)
       ctx.strokeStyle = s.strokeColor
-      ctx.strokeText(line, x, y)
+      ctx.strokeText(text, x, y)
       setShadow(false)
     } else setShadow(hasShadow)
     if (s.fill) {
-      ctx.fillStyle = s.color
-      ctx.fillText(line, x, y)
+      ctx.fillStyle = fillStyle(y0, y1)
+      ctx.fillText(text, x, y)
     }
     setShadow(false)
+  }
+  if (L.arc) {
+    // Letter by letter along the arc, each one turned to follow it.
+    const { angle, radius, width } = L.arc
+    const up = angle > 0
+    const cx = L.pad + L.contentW / 2
+    const cy = up ? L.pad + L.lh / 2 + radius : L.pad + L.contentH - L.lh / 2 - radius
+    ctx.textAlign = 'center'
+    let along = 0
+    for (const ch of [...L.lines[0]]) {
+      const cw = ctx.measureText(ch).width
+      const phi = -Math.abs(angle) / 2 + ((along + cw / 2) / width) * Math.abs(angle)
+      along += cw
+      ctx.save()
+      ctx.translate(cx, cy)
+      ctx.rotate(up ? phi : -phi)
+      const y = up ? -radius : radius
+      drawPiece(ch, 0, y, y - s.size / 2, y + s.size / 2)
+      ctx.restore()
+    }
+    return c
+  }
+  L.lines.forEach((line, i) => {
+    const y = L.pad + L.lh * i + L.lh / 2
+    drawPiece(line, x, y)
   })
   return c
 }

@@ -8,7 +8,7 @@ import { Toasts } from './components/Toasts'
 import { AssistantBar } from './components/AssistantBar'
 import { Tour, useFirstRunTour } from './components/Tour'
 import { useAppEffects } from './hooks'
-import { AccountDialog, ProDialog, ReviewPrompt, WhatsNewDialog } from '@easystudio/license'
+import { AccountDialog, ProDialog, ProNudge, ReviewPrompt, WhatsNewDialog } from '@easystudio/license'
 import { useEffect, useState } from 'react'
 import { whatsNew } from './state/pro'
 import { proBenefits } from './state/pro'
@@ -38,6 +38,7 @@ export function App() {
       <AccountDialog app="EasyStudio Photo" />
       <WhatsNewDialog app="EasyStudio Photo" version={version} notes={whatsNew()} />
       <ReviewPrompt app="EasyStudio Photo" />
+      <ProNudge app="EasyStudio Photo" />
       {busy && <BusyOverlay text={busy} progress={progress} />}
     </div>
   )

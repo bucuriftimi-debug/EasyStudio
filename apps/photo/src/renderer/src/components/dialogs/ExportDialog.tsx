@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Download } from 'lucide-react'
+import { Copy, Download } from 'lucide-react'
 import { Button, Modal, Segmented, Slider } from '@easystudio/ui'
 import { EXPORT_SIZES, formatBytes, IMAGE_FORMATS, scaleToLongEdge, type ImageFormat } from '@easystudio/core'
 import * as A from '../../state/actions'
@@ -86,6 +86,9 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
       footer={
         <>
           <Button onClick={onClose}>{t('dialog.cancel')}</Button>
+          <Button tip={t('top.copyTip')} onClick={() => void A.copyToClipboard().then(onClose)} disabled={busy}>
+            <Copy size={15} /> {t('top.copy')}
+          </Button>
           <Button variant="primary" onClick={doExport} disabled={busy}>
             <Download size={15} /> {t('export.button')}
           </Button>

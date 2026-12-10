@@ -78,9 +78,9 @@ function TextProps({ layer }: { layer: TextLayer }) {
       onCommit={() => endGesture(t('history.text'))}
     />
   )
-  const color = (key: 'color' | 'strokeColor' | 'shadowColor' | 'bgColor', tip: string) => (
+  const color = (key: 'color' | 'color2' | 'strokeColor' | 'shadowColor' | 'bgColor', tip: string) => (
     <ColorButton
-      value={s[key]}
+      value={s[key] ?? s.color}
       recent={recent}
       tip={tip}
       labels={labels}
@@ -160,6 +160,25 @@ function TextProps({ layer }: { layer: TextLayer }) {
         </div>
         {slide('lineHeight', t('text.lineHeight'), 70, 250, 100)}
         {slide('letterSpacing', t('text.letterSpacing'), -20, 100)}
+      </Section>
+
+      <Section title={t('text.gradient')} on={!!s.gradient} onToggle={(v) => A.updateText({ gradient: v, color2: s.color2 ?? '#7b6bff' })}>
+        <Row label={t('text.gradientTop')}>{color('color', t('text.color'))}</Row>
+        <Row label={t('text.gradientBottom')}>{color('color2', t('text.color'))}</Row>
+      </Section>
+
+      <Section title={t('text.arc')} on={!!s.curve} onToggle={(v) => A.updateText({ curve: v ? 40 : 0 })}>
+        <Slider
+          label={t('text.arcBend')}
+          min={-100}
+          max={100}
+          value={Math.round(s.curve ?? 0)}
+          defaultValue={0}
+          onStart={beginGesture}
+          onChange={(v) => A.updateText({ curve: v }, true)}
+          onCommit={() => endGesture(t('history.text'))}
+        />
+        <p className="field-hint">{t('text.arcHint')}</p>
       </Section>
 
       <Section title={t('text.outline')} on={s.strokeWidth > 0} onToggle={(v) => A.updateText({ strokeWidth: v ? Math.max(2, Math.round(s.size * 0.04)) : 0, fill: v ? s.fill : true })}>

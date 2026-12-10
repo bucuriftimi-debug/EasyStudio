@@ -115,6 +115,73 @@ export function getLook(id: string | null | undefined): LookDef | undefined {
   return id ? LOOKS.find((l) => l.id === id) : undefined
 }
 
+/** A point of the tone curve, input → output, both 0…1. */
+export type CurvePoint = [number, number]
+
+/** Colour bands of the HSL panel (hue in degrees). */
+export const HSL_BANDS = [
+  { id: 'red', hue: 0, color: '#e5484d' },
+  { id: 'orange', hue: 30, color: '#f5862b' },
+  { id: 'yellow', hue: 60, color: '#f5d90a' },
+  { id: 'green', hue: 120, color: '#30a46c' },
+  { id: 'aqua', hue: 180, color: '#05a2c2' },
+  { id: 'blue', hue: 240, color: '#3e63dd' },
+  { id: 'purple', hue: 270, color: '#8e4ec6' },
+  { id: 'magenta', hue: 300, color: '#d6409f' }
+] as const
+
+/** Per band: [hue, saturation, luminance], each -100…100 (24 numbers). */
+export type HslValues = number[]
+
+/** Curves and HSL, kept apart from the sliders because they are not single numbers. */
+export interface ColorExtras {
+  curve?: CurvePoint[] | null
+  hsl?: HslValues | null
+}
+
+export const CURVE_SAMPLES = 17
+
+/** Smooth curve through the points that never overshoots (monotone cubic, Fritsch–Carlson). */
+export function curveValue(points: CurvePoint[], x: number): number {
+  const p = [...points].sort((a, b) => a[0] - b[0])
+  if (x <= p[0][0]) return p[0][1]
+  if (x >= p[p.length - 1][0]) return p[p.length - 1][1]
+  const n = p.length
+  const d: number[] = []
+  for (let i = 0; i < n - 1; i++) d.push((p[i + 1][1] - p[i][1]) / Math.max(1e-6, p[i + 1][0] - p[i][0]))
+  const m: number[] = [d[0]]
+  for (let i = 1; i < n - 1; i++) m.push(d[i - 1] * d[i] <= 0 ? 0 : (d[i - 1] + d[i]) / 2)
+  m.push(d[n - 2])
+  for (let i = 0; i < n - 1; i++) {
+    if (d[i] === 0) {
+      m[i] = m[i + 1] = 0
+      continue
+    }
+    const a = m[i] / d[i]
+    const b = m[i + 1] / d[i]
+    const s = a * a + b * b
+    if (s > 9) {
+      m[i] = (3 * a * d[i]) / Math.sqrt(s)
+      m[i + 1] = (3 * b * d[i]) / Math.sqrt(s)
+    }
+  }
+  let i = 0
+  while (x > p[i + 1][0]) i++
+  const h = p[i + 1][0] - p[i][0]
+  const t = (x - p[i][0]) / h
+  const t2 = t * t
+  const t3 = t2 * t
+  const y = (2 * t3 - 3 * t2 + 1) * p[i][1] + (t3 - 2 * t2 + t) * h * m[i] + (-2 * t3 + 3 * t2) * p[i + 1][1] + (t3 - t2) * h * m[i + 1]
+  return Math.min(1, Math.max(0, y))
+}
+
+/** The curve as evenly spaced samples for the shader, or null when it changes nothing. */
+export function curveSamples(points: CurvePoint[] | null | undefined): number[] | null {
+  if (!points || points.length < 2) return null
+  const out = Array.from({ length: CURVE_SAMPLES }, (_, i) => curveValue(points, i / (CURVE_SAMPLES - 1)))
+  return out.every((v, i) => Math.abs(v - i / (CURVE_SAMPLES - 1)) < 1e-3) ? null : out
+}
+
 /** Normalised parameters consumed by the shaders. */
 export interface EffectParams {
   exposure: number
@@ -137,6 +204,10 @@ export interface EffectParams {
   splitAmount: number
   splitShadow: [number, number, number]
   splitHighlight: [number, number, number]
+  /** Tone curve samples (CURVE_SAMPLES values), or none. */
+  curve?: number[] | null
+  /** HSL bands, -1…1 (24 values), or none. */
+  hsl?: number[] | null
 }
 
 export const NEUTRAL_EFFECTS: EffectParams = {
@@ -169,7 +240,7 @@ export function hexToRgb(hex: string): [number, number, number] {
 }
 
 /** Combine user adjustments with an optional look (amount 0..100) into shader parameters. */
-export function toEffectParams(adj: AdjustValues, lookId?: string | null, lookAmount = 100): EffectParams {
+export function toEffectParams(adj: AdjustValues, lookId?: string | null, lookAmount = 100, extras?: ColorExtras): EffectParams {
   const look = getLook(lookId)
   const k = look ? Math.max(0, Math.min(1, lookAmount / 100)) : 0
   const v = (key: AdjustKey) => {
@@ -197,7 +268,9 @@ export function toEffectParams(adj: AdjustValues, lookId?: string | null, lookAm
     mono: (look?.mono ?? 0) * k,
     splitAmount: (look?.split?.amount ?? 0) * k,
     splitShadow: look?.split ? hexToRgb(look.split.shadow) : [0.5, 0.5, 0.5],
-    splitHighlight: look?.split ? hexToRgb(look.split.highlight) : [0.5, 0.5, 0.5]
+    splitHighlight: look?.split ? hexToRgb(look.split.highlight) : [0.5, 0.5, 0.5],
+    curve: curveSamples(extras?.curve),
+    hsl: extras?.hsl?.some((v) => v) ? extras.hsl.map((v) => Math.max(-100, Math.min(100, v)) / 100) : null
   }
 }
 
@@ -220,7 +293,9 @@ export function isNeutral(e: EffectParams): boolean {
     e.grain === 0 &&
     e.fade === 0 &&
     e.mono === 0 &&
-    e.splitAmount === 0
+    e.splitAmount === 0 &&
+    !e.curve &&
+    !e.hsl
   )
 }
 

@@ -1860,3 +1860,64 @@ body.dropping::after {
 .batch-done svg {
   color: var(--success);
 }
+
+/* Curves and HSL (Advanced mode) */
+.curves,
+.hsl {
+  display: grid;
+  gap: 8px;
+  padding: 4px 0 10px;
+}
+.curves-box {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: var(--radius-sm);
+  background: var(--bg-2);
+  border: 1px solid var(--line-strong);
+  cursor: crosshair;
+  touch-action: none;
+}
+.curves-grid line,
+.curves-diag {
+  stroke: var(--line-strong);
+  stroke-width: 1;
+}
+.curves-diag {
+  stroke-dasharray: 4 4;
+}
+.curves-line {
+  fill: none;
+  stroke: var(--text-1);
+  stroke-width: 2;
+}
+.curves-pt {
+  fill: var(--accent);
+  stroke: #fff;
+  stroke-width: 1.5;
+}
+.curves-foot {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.hsl-bands {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.hsl-band {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+}
+.hsl-band.on {
+  border-color: var(--text-1);
+}
+.hsl-band.changed {
+  box-shadow: 0 0 0 2px var(--accent);
+}

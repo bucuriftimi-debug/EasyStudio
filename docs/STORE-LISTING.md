@@ -27,8 +27,9 @@ EasyStudio Photo is an easy photo editor for everyone: open a picture, fix it, a
 • Retouch tool: remove spots and red eyes in one click, and straighten crooked photos
 • Edit a whole folder at once: the same filter, auto-fix, size and watermark for every photo
 • Opens iPhone photos (HEIC) and exports JPG, PNG and PDF
-• Layers, text with beautiful fonts, shapes, brushes, selections and masks
-• One-click filters and live adjustments: light, colour, sharpness, vignette
+• Layers, text with beautiful fonts (also on an arc or in a gradient), shapes, brushes, selections and masks
+• One-click filters and live adjustments: light, colour, sharpness, vignette, plus curves and colour-by-colour (HSL) controls
+• Copy button: paste your picture straight into chats and documents
 • Autosave and crash recovery
 • English and Romanian
 
@@ -36,7 +37,7 @@ AI: some tools create new image content with AI (erasing objects, retouching, en
 
 Free to use, with limits: 3 AI uses per day, export up to 1920 px, 3 templates, collages of up to 4 photos and batch editing of 3 photos at a time.
 
-In-app purchase: EasyStudio Photo Pro is an optional one-time purchase. It removes these limits and adds background removal for whole folders, full-resolution and WebP export, PSD import and the clone stamp. You can try every Pro feature free for 7 days (once per PC); afterwards the app goes back to the free version and your files stay yours.
+In-app purchase: EasyStudio Photo Pro is an optional one-time purchase. It removes these limits and adds curves and colour-by-colour adjustments, background removal for whole folders, full-resolution and WebP export, PSD import and the clone stamp. You can try every Pro feature free for 7 days (once per PC); afterwards the app goes back to the free version and your files stay yours.
 ```
 
 **Short description**
@@ -49,11 +50,11 @@ Easy photo editor with AI on your PC: remove backgrounds, erase objects, templat
 
 ```
 • Change the background: colour, gradient, picture or blur, with shadow and sticker outline
-• Remove the background of a whole folder of photos (Pro)
-• New Retouch tool for spots and red eyes
-• Straighten crooked photos while cropping
+• New Retouch tool for spots and red eyes, and straightening while cropping
 • iPhone photos (HEIC) open directly
-• PDF export, watermark in batch editing and a 35×45 mm ID photo crop
+• Curves and colour-by-colour (HSL) adjustments (Pro)
+• Text on an arc and gradient text
+• Copy button, PDF export, watermark and background removal in batch editing
 ```
 
 **Product features** (one per line)
@@ -100,8 +101,9 @@ EasyStudio Photo e un editor foto ușor, pentru oricine: deschizi o poză, o îm
 • Unealta Retuș: scoți pete și ochi roșii dintr-un click și îndrepți pozele strâmbe
 • Editezi un folder întreg deodată: același filtru, corectare automată, mărime și text pe fiecare poză
 • Deschide poze de pe iPhone (HEIC) și exportă JPG, PNG și PDF
-• Straturi, text cu fonturi frumoase, forme, pensule, selecții și măști
-• Filtre dintr-un click și ajustări live: lumină, culoare, claritate, vignetă
+• Straturi, text cu fonturi frumoase (și în arc sau în degradeu), forme, pensule, selecții și măști
+• Filtre dintr-un click și ajustări live: lumină, culoare, claritate, vignetă, plus curbe și reglaj culoare cu culoare (HSL)
+• Butonul Copiază: lipești poza direct în chat-uri și documente
 • Salvare automată și recuperare după blocare
 • Română și engleză
 
@@ -109,7 +111,7 @@ AI: unele unelte creează conținut nou în imagine cu AI (ștergerea obiectelor
 
 Gratuit, cu limite: AI de 3 ori pe zi, export până la 1920 px, 3 șabloane, colaje de până la 4 poze și editare în lot a câte 3 poze.
 
-Cumpărătură în aplicație: EasyStudio Photo Pro se cumpără opțional, o singură dată. Scoate aceste limite și adaugă scoaterea fundalului pentru foldere întregi, export la rezoluție completă și WebP, import PSD și ștampila de clonare. Poți încerca gratuit toate funcțiile Pro timp de 7 zile (o dată pe calculator). După aceea aplicația revine la versiunea gratuită, iar fișierele rămân ale tale.
+Cumpărătură în aplicație: EasyStudio Photo Pro se cumpără opțional, o singură dată. Scoate aceste limite și adaugă curbe și reglaj culoare cu culoare, scoaterea fundalului pentru foldere întregi, export la rezoluție completă și WebP, import PSD și ștampila de clonare. Poți încerca gratuit toate funcțiile Pro timp de 7 zile (o dată pe calculator). După aceea aplicația revine la versiunea gratuită, iar fișierele rămân ale tale.
 ```
 
 **Short description**
@@ -122,11 +124,11 @@ Editor foto ușor, cu AI pe calculatorul tău: scoți fundalul, ștergi obiecte,
 
 ```
 • Schimbi fundalul: culoare, degradeu, imagine sau estompare, cu umbră și contur de autocolant
-• Scoți fundalul la un folder întreg de poze (Pro)
-• Unealta nouă Retuș, pentru pete și ochi roșii
-• Îndrepți pozele strâmbe direct la Decupare
+• Unealta nouă Retuș, pentru pete și ochi roșii, plus îndreptarea pozelor la Decupare
 • Pozele de pe iPhone (HEIC) se deschid direct
-• Export PDF, text pe poze la editarea în lot și decupare 35×45 mm pentru buletin
+• Curbe și reglaj culoare cu culoare (HSL) (Pro)
+• Text în arc și text în degradeu
+• Butonul Copiază, export PDF, text pe poze și scoaterea fundalului la editarea în lot
 ```
 
 **Product features**

@@ -1,5 +1,6 @@
 import i18next from 'i18next'
-import { fitRatioRect, fitTransform, floodMask, identityTransform, IMAGE_FORMATS, type ImageFormat, type Vec2 } from '@easystudio/core'
+import { fitRatioRect, fitTransform, floodMask, identityTransform, IMAGE_FORMATS, scaleToLongEdge, type ImageFormat, type Vec2 } from '@easystudio/core'
+import type { CurvePoint } from '@easystudio/gpu'
 import { autoEnhance, getLook, type AdjustKey, type AdjustValues } from '@easystudio/gpu'
 import { addBitmap, addBlankBitmap, decodeImage } from './bitmaps'
 import * as ops from './docOps'
@@ -9,8 +10,8 @@ import { readProject, writeProject } from './project'
 import { readPsd } from './psd'
 import { rememberFile } from './files'
 import { buildTemplate, TEMPLATES, type Template } from './templates'
-import { requirePro, templateLocked } from './pro'
-import { maybeAskReview, noteSuccess } from '@easystudio/license'
+import { exportLocked, FREE_EXPORT_EDGE, requirePro, templateLocked } from './pro'
+import { maybeAskReview, maybeSuggestPro, noteSuccess } from '@easystudio/license'
 import * as selection from './selection'
 import { encodeCanvas, flattenFor } from './encode'
 import {
@@ -32,7 +33,7 @@ import {
 } from './store'
 import type { Layer, PhotoDoc, RasterLayer, SelOp, ShapeKind, ShapeStyle, TextStyle } from './types'
 import { buildScene, getRenderer, maxImageSize, syncSources } from '../gpuHost'
-import { baseName, fileExt, openFile, pickImages, saveFile, type PickedFile } from '../platform'
+import { baseName, copyImage, fileExt, openFile, pickImages, saveFile, type PickedFile } from '../platform'
 import { buildCollage, type CollageOptions } from './collage'
 
 const t = (k: string, o?: Record<string, unknown>) => i18next.t(k, o) as string
@@ -220,7 +221,7 @@ export async function exportImage(s: ExportSettings, preRendered?: Blob): Promis
     if (path) {
       toast(t('export.done', { name: baseName(path) + '.' + fmt.ext }), 'success')
       noteSuccess()
-      maybeAskReview()
+      if (!maybeAskReview()) maybeSuggestPro()
     }
     return !!path
   } catch (e) {
@@ -531,10 +532,21 @@ export async function copyToClipboard(): Promise<void> {
     ctx.globalCompositeOperation = 'destination-in'
     ctx.drawImage(sel.canvas, -b.x, -b.y)
   }
+  // Free version: the same size limit as exporting.
+  let copy = out
+  const limited = exportLocked(Math.max(b.w, b.h))
+  if (limited) {
+    const dims = scaleToLongEdge(b.w, b.h, FREE_EXPORT_EDGE)
+    copy = new OffscreenCanvas(dims.w, dims.h)
+    const cctx = copy.getContext('2d')!
+    cctx.imageSmoothingQuality = 'high'
+    cctx.drawImage(out, 0, 0, dims.w, dims.h)
+  }
   try {
-    const blob = await out.convertToBlob({ type: 'image/png' })
-    await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })])
-    toast(t('msg.copied'), 'success')
+    const blob = await copy.convertToBlob({ type: 'image/png' })
+    await copyImage(blob)
+    toast(limited ? t('msg.copiedLimited', { px: FREE_EXPORT_EDGE }) : t('msg.copied'), 'success', limited ? 6000 : undefined)
+    noteSuccess()
   } catch (e) {
     console.error(e)
     toast(t('msg.copyFailed'), 'error')
@@ -558,7 +570,26 @@ export function setAdjust(key: AdjustKey, value: number): void {
 
 export function resetAdjustments(): void {
   const l = activeLayer()
-  if (l) commit(t('history.resetAdjust'), (d) => ops.updateLayer(d, l.id, { adjust: {}, look: null }))
+  if (l) commit(t('history.resetAdjust'), (d) => ops.updateLayer(d, l.id, { adjust: {}, look: null, curve: null, hsl: null }))
+}
+
+/** Tone curve of the active layer (during a gesture). */
+export function setCurve(curve: CurvePoint[] | null): void {
+  const l = activeLayer()
+  if (l) live(t('adjust.curves'), (d) => ops.updateLayer(d, l.id, { curve }))
+}
+
+/** One value of one HSL band (0 hue, 1 saturation, 2 luminance) of the active layer. */
+export function setHsl(band: number, which: 0 | 1 | 2, value: number): void {
+  const l = activeLayer()
+  if (!l) return
+  live(t('adjust.hsl'), (d) =>
+    ops.updateLayer(d, l.id, (cur) => {
+      const hsl = [...(cur.hsl ?? new Array<number>(24).fill(0))]
+      hsl[band * 3 + which] = value
+      return { hsl: hsl.some((v) => v) ? hsl : null }
+    })
+  )
 }
 
 export function applyAuto(): void {

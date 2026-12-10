@@ -39,8 +39,48 @@ uniform float uExposure, uBrightness, uContrast, uHighlights, uShadows;
 uniform float uTemperature, uTint, uHue, uSaturation, uVibrance;
 uniform float uFade, uMono, uSplitAmount, uVignette, uGrain;
 uniform vec3 uSplitShadow, uSplitHighlight;
+uniform float uUseCurve, uUseHsl;
+uniform float uCurve[17];
+uniform float uHsl[24];
 out vec4 outColor;
 ${COMMON}
+float curveAt(float x) {
+  float f = clamp(x, 0.0, 1.0) * 16.0;
+  int i = min(int(f), 15);
+  return mix(uCurve[i], uCurve[i + 1], f - float(i));
+}
+vec3 rgb2hsv(vec3 c) {
+  vec4 K = vec4(0.0, -1.0 / 3.0, 2.0 / 3.0, -1.0);
+  vec4 p = mix(vec4(c.bg, K.wz), vec4(c.gb, K.xy), step(c.b, c.g));
+  vec4 q = mix(vec4(p.xyw, c.r), vec4(c.r, p.yzx), step(p.x, c.r));
+  float d = q.x - min(q.w, q.y);
+  return vec3(abs(q.z + (q.w - q.y) / (6.0 * d + 1e-10)), d / (q.x + 1e-10), q.x);
+}
+vec3 hsv2rgb(vec3 c) {
+  vec3 p = abs(fract(c.xxx + vec3(1.0, 2.0 / 3.0, 1.0 / 3.0)) * 6.0 - 3.0);
+  return c.z * mix(vec3(1.0), clamp(p - 1.0, 0.0, 1.0), c.y);
+}
+// HSL panel: each colour band moves the hue, saturation and brightness of its own colours.
+// Between two band centres the settings blend linearly, so every hue gets exactly 100 %.
+vec3 applyHsl(vec3 c) {
+  const float centres[9] = float[9](0.0, 30.0, 60.0, 120.0, 180.0, 240.0, 270.0, 300.0, 360.0);
+  vec3 hsv = rgb2hsv(clamp(c, 0.0, 1.0));
+  float h = hsv.x * 360.0;
+  vec3 d = vec3(0.0);
+  for (int b = 0; b < 8; b++) {
+    if (h < centres[b] || h >= centres[b + 1]) continue;
+    float t = (h - centres[b]) / (centres[b + 1] - centres[b]);
+    int n = (b + 1) % 8;
+    d = mix(vec3(uHsl[b * 3], uHsl[b * 3 + 1], uHsl[b * 3 + 2]), vec3(uHsl[n * 3], uHsl[n * 3 + 1], uHsl[n * 3 + 2]), t);
+  }
+  // Greys have no hue: they stay as they are.
+  float colourful = smoothstep(0.02, 0.2, hsv.y);
+  d *= colourful;
+  hsv.x = fract(hsv.x + d.x * 30.0 / 360.0 + 1.0);
+  hsv.z = clamp(hsv.z * (1.0 + d.z * 0.5), 0.0, 1.0);
+  vec3 r = hsv2rgb(hsv);
+  return mix(vec3(luma(r)), r, 1.0 + d.y);
+}
 vec3 hueRotate(vec3 c, float a) {
   // Rotation around the grey axis.
   float cs = cos(a), sn = sin(a);
@@ -79,6 +119,8 @@ void main() {
     c = mix(c, vec3(0.5), -uContrast * 0.55);
   }
 
+  if (uUseCurve > 0.5) c = vec3(curveAt(c.r), curveAt(c.g), curveAt(c.b));
+
   if (uHue != 0.0) c = hueRotate(c, uHue * 3.14159265);
 
   // Vibrance boosts muted colours more than saturated ones; saturation is uniform.
@@ -86,6 +128,7 @@ void main() {
   float sat = max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b));
   c = mix(vec3(g), c, 1.0 + uVibrance * (1.0 - sat) * 1.2);
   c = mix(vec3(luma(c)), c, 1.0 + uSaturation);
+  if (uUseHsl > 0.5) c = applyHsl(c);
 
   // Looks: split toning, black & white, faded blacks.
   if (uSplitAmount > 0.0) {

@@ -1,5 +1,5 @@
 import type { LayerTransform } from '@easystudio/core'
-import type { AdjustValues, BlendMode } from '@easystudio/gpu'
+import type { AdjustValues, BlendMode, CurvePoint, HslValues } from '@easystudio/gpu'
 import type { TextStyle } from '@easystudio/draw'
 
 export interface Look {
@@ -26,6 +26,10 @@ interface LayerBase {
   blend: BlendMode
   transform: LayerTransform
   adjust: AdjustValues
+  /** Tone curve (Advanced mode, Pro). */
+  curve?: CurvePoint[] | null
+  /** HSL colour bands (Advanced mode, Pro). */
+  hsl?: HslValues | null
   look: Look | null
   mask?: LayerMask | null
 }

@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Sparkles, Star, X } from 'lucide-react'
+import { Crown, Sparkles, Star, X } from 'lucide-react'
 import { Button, Modal } from '@easystudio/ui'
-import { requestReview } from './index'
+import { isPro, openProDialog, requestReview, useLicense } from './index'
 
 /*
  * Keeping in touch with users, politely:
@@ -41,6 +41,7 @@ function write(u: Usage): void {
 /** Call once at start-up: counts the launch. */
 export function initEngagement(app: string): void {
   key = `easystudio.${app}.usage`
+  nudgeKey = `easystudio.${app}.proNudge`
   const u = read()
   write({ ...u, launches: u.launches + 1 })
 }
@@ -62,8 +63,79 @@ export function shouldAskReview(u = read(), now = Date.now()): boolean {
  */
 let showCard: (() => void) | null = null
 
-export function maybeAskReview(): void {
-  if (shouldAskReview()) showCard?.()
+/** Shows the rating card when it is a good moment; true when it was shown. */
+export function maybeAskReview(): boolean {
+  if (!shouldAskReview() || !showCard) return false
+  showCard()
+  return true
+}
+
+/*
+ * A gentle reminder of Pro for free users: after every third thing made, at most once every five
+ * days, never more than 6 times, and never while another card is on screen.
+ */
+const NUDGE_EVERY = 3
+let nudgeKey = 'easystudio.app.proNudge'
+let showNudge: (() => void) | null = null
+
+export function shouldSuggestPro(wins: number, nudge: { at: number; count: number }, now = Date.now(), pro = false): boolean {
+  return !pro && wins >= NUDGE_EVERY && wins % NUDGE_EVERY === 0 && nudge.count < 6 && now - nudge.at >= 5 * DAY
+}
+
+export function maybeSuggestPro(): boolean {
+  let nudge = { at: 0, count: 0 }
+  try {
+    nudge = { ...nudge, ...JSON.parse(localStorage.getItem(nudgeKey) ?? '{}') }
+  } catch {
+    /* storage unavailable */
+  }
+  if (!showNudge || !shouldSuggestPro(read().wins, nudge, Date.now(), isPro())) return false
+  try {
+    localStorage.setItem(nudgeKey, JSON.stringify({ at: Date.now(), count: nudge.count + 1 }))
+  } catch {
+    /* storage unavailable */
+  }
+  showNudge()
+  return true
+}
+
+export function ProNudge({ app }: { app: string }) {
+  const { t } = useTranslation()
+  const [open, setOpen] = useState(false)
+  const price = useLicense((s) => s.status.price)
+  useEffect(() => {
+    showNudge = () => setOpen(true)
+    return () => {
+      showNudge = null
+    }
+  }, [])
+  if (!open) return null
+  return (
+    <div className="es-review" role="dialog">
+      <button type="button" className="es-review-x" aria-label={t('license.reviewLater')} onClick={() => setOpen(false)}>
+        <X size={14} />
+      </button>
+      <strong>
+        <Crown size={16} /> {t('license.nudgeTitle', { app })}
+      </strong>
+      <span>{price ? t('license.nudgeTextPrice', { price }) : t('license.nudgeText')}</span>
+      <div className="es-review-actions">
+        <Button size="sm" onClick={() => setOpen(false)}>
+          {t('license.reviewLater')}
+        </Button>
+        <Button
+          size="sm"
+          variant="primary"
+          onClick={() => {
+            setOpen(false)
+            openProDialog()
+          }}
+        >
+          <Crown size={14} /> {t('license.nudgeSee')}
+        </Button>
+      </div>
+    </div>
+  )
 }
 
 export function ReviewPrompt({ app }: { app: string }) {

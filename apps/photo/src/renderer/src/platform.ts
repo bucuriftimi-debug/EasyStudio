@@ -70,6 +70,7 @@ interface ElectronBridge {
   license: LicenseApi
   pickImages(): Promise<string[]>
   pickFolder(): Promise<string | null>
+  copyImage(png: Uint8Array): Promise<boolean>
 }
 
 /** Desktop-only services (recent files, crash recovery, files from Windows); null in a browser. */
@@ -101,6 +102,12 @@ export async function pickImages(): Promise<PickedFile[]> {
 
 /** A folder to save many files into (desktop app only). */
 export const pickFolder = (): Promise<string | null> => bridge?.pickFolder() ?? Promise.resolve(null)
+
+/** Put a PNG on the clipboard. */
+export async function copyImage(png: Blob): Promise<void> {
+  if (bridge) await bridge.copyImage(new Uint8Array(await png.arrayBuffer()))
+  else await navigator.clipboard.write([new ClipboardItem({ 'image/png': png })])
+}
 
 /** Free / Pro through the Microsoft Store (desktop app only). */
 export const licenseApi = (): LicenseApi | undefined => bridge?.license

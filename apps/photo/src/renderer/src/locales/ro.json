@@ -172,7 +172,9 @@
     "export": "Exportă",
     "undo": "Anulează (Ctrl+Z)",
     "redo": "Refă (Ctrl+Shift+Z)",
-    "unsaved": "Modificări nesalvate"
+    "unsaved": "Modificări nesalvate",
+    "copy": "Copiază",
+    "copyTip": "Copiază poza, apoi o lipești oriunde (Ctrl+V)"
   },
   "tool": {
     "move": "Mută",
@@ -322,7 +324,13 @@
     "styleOutline": "Contur",
     "styleLabel": "Etichetă",
     "styleClassic": "Clasic",
-    "styleMeme": "Meme"
+    "styleMeme": "Meme",
+    "gradient": "Degradeu",
+    "gradientTop": "Sus",
+    "gradientBottom": "Jos",
+    "arc": "Arc",
+    "arcBend": "Curbură",
+    "arcHint": "Textul urmează un arc. Stânga: ca un zâmbet, dreapta: ca un curcubeu."
   },
   "shape": {
     "rect": "Dreptunghi",
@@ -365,7 +373,23 @@
     "fade": "Estompare",
     "editing": "Editezi: {{name}}",
     "noLayer": "Selectează un strat ca să-l ajustezi.",
-    "proHint": "Treci pe Avansat pentru expunere, claritate, granulație și altele."
+    "proHint": "Treci pe Avansat pentru expunere, claritate, granulație și altele.",
+    "curves": "Curbe",
+    "hsl": "Culoare cu culoare (HSL)",
+    "curvesHint": "Trage de linie. Click ca să adaugi un punct, dublu-click pe un punct ca să-l ștergi.",
+    "curvesReset": "Resetează curba",
+    "hslHue": "Nuanță",
+    "hslSat": "Saturație",
+    "hslLum": "Luminozitate",
+    "hslReset": "Resetează culorile",
+    "band_red": "Roșii",
+    "band_orange": "Portocalii",
+    "band_yellow": "Galbene",
+    "band_green": "Verzi",
+    "band_aqua": "Turcoaz",
+    "band_blue": "Albastre",
+    "band_purple": "Mov",
+    "band_magenta": "Magenta"
   },
   "look": {
     "none": "Original",
@@ -600,7 +624,8 @@
     "bucketMask": "Folosește pensula sau un gradient ca să editezi o mască.",
     "maskHint": "Mască adăugată: pictează cu Pensula ca să ascunzi, cu Radiera ca să arăți din nou.",
     "copied": "Copiat în clipboard",
-    "copyFailed": "Nu s-a putut copia în clipboard"
+    "copyFailed": "Nu s-a putut copia în clipboard",
+    "copiedLimited": "Copiată ({{px}} px pe latura lungă). Pro copiază la mărime completă."
   },
   "keys": {
     "tools": "Unelte",
@@ -788,7 +813,8 @@
     "clone": "Ștampila de clonare",
     "future": "Toate funcțiile Pro noi din actualizări",
     "collage": "Colaje cu 5, 6 sau 9 poze",
-    "batch": "Editezi sute de poze deodată, inclusiv scoaterea fundalului"
+    "batch": "Editezi sute de poze deodată, inclusiv scoaterea fundalului",
+    "curves": "Curbe și reglaj culoare cu culoare (HSL)"
   },
   "proFeature": {
     "export": "Export mai mare de {{px}} px",
@@ -798,7 +824,8 @@
     "ai": "Uneltele AI",
     "collage": "Colajele cu mai mult de 4 poze",
     "batch": "Editarea a mai mult de {{count}} poze deodată",
-    "batchBg": "Scoaterea fundalului la mai multe poze deodată"
+    "batchBg": "Scoaterea fundalului la mai multe poze deodată",
+    "curves": "Curbele și reglajul culoare cu culoare"
   },
   "collage": {
     "title": "Colaj de poze",
@@ -873,7 +900,10 @@
     "bgBatch": "Scoți fundalul la un folder întreg de poze",
     "heal": "Unealta nouă Retuș: pete și ochi roșii, plus îndreptarea pozei la Decupare",
     "heic": "Pozele de pe iPhone (HEIC) se deschid direct",
-    "pdf": "Export PDF, text pe poze la editarea în lot și decupare 35×45 pentru buletin"
+    "pdf": "Export PDF, text pe poze la editarea în lot și decupare 35×45 pentru buletin",
+    "curves": "Curbe și reglaj culoare cu culoare (HSL) în modul Avansat",
+    "textFx": "Text în arc și text în degradeu",
+    "copy": "Butonul Copiază: lipești poza direct în chat-uri și documente"
   },
   "bg": {
     "title": "Schimbă fundalul",

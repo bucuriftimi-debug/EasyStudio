@@ -172,7 +172,9 @@
     "export": "Export",
     "undo": "Undo (Ctrl+Z)",
     "redo": "Redo (Ctrl+Shift+Z)",
-    "unsaved": "Unsaved changes"
+    "unsaved": "Unsaved changes",
+    "copy": "Copy",
+    "copyTip": "Copy the picture, then paste it anywhere (Ctrl+V)"
   },
   "tool": {
     "move": "Move",
@@ -322,7 +324,13 @@
     "styleOutline": "Outline",
     "styleLabel": "Label",
     "styleClassic": "Classic",
-    "styleMeme": "Meme"
+    "styleMeme": "Meme",
+    "gradient": "Gradient",
+    "gradientTop": "Top",
+    "gradientBottom": "Bottom",
+    "arc": "Arc",
+    "arcBend": "Bend",
+    "arcHint": "The text follows an arc. Left: like a smile, right: like a rainbow."
   },
   "shape": {
     "rect": "Rectangle",
@@ -365,7 +373,23 @@
     "fade": "Fade",
     "editing": "Editing: {{name}}",
     "noLayer": "Select a layer to adjust it.",
-    "proHint": "Switch to Advanced for exposure, clarity, grain and more."
+    "proHint": "Switch to Advanced for exposure, clarity, grain and more.",
+    "curves": "Curves",
+    "hsl": "Colour by colour (HSL)",
+    "curvesHint": "Drag the line. Click to add a point, double-click a point to remove it.",
+    "curvesReset": "Reset curve",
+    "hslHue": "Hue",
+    "hslSat": "Saturation",
+    "hslLum": "Brightness",
+    "hslReset": "Reset colours",
+    "band_red": "Reds",
+    "band_orange": "Oranges",
+    "band_yellow": "Yellows",
+    "band_green": "Greens",
+    "band_aqua": "Aquas",
+    "band_blue": "Blues",
+    "band_purple": "Purples",
+    "band_magenta": "Magentas"
   },
   "look": {
     "none": "Original",
@@ -600,7 +624,8 @@
     "bucketMask": "Use the brush or a gradient to edit a mask.",
     "maskHint": "Mask added: paint with the Brush to hide, with the Eraser to show again.",
     "copied": "Copied to the clipboard",
-    "copyFailed": "Could not copy to the clipboard"
+    "copyFailed": "Could not copy to the clipboard",
+    "copiedLimited": "Copied ({{px}} px on the long side). Pro copies at full size."
   },
   "keys": {
     "tools": "Tools",
@@ -788,7 +813,8 @@
     "clone": "Clone stamp",
     "future": "Every new Pro feature in future updates",
     "collage": "Collages with 5, 6 or 9 photos",
-    "batch": "Edit hundreds of photos at once, also removing their backgrounds"
+    "batch": "Edit hundreds of photos at once, also removing their backgrounds",
+    "curves": "Curves and colour-by-colour (HSL) adjustments"
   },
   "proFeature": {
     "export": "Export larger than {{px}} px",
@@ -798,7 +824,8 @@
     "ai": "AI tools",
     "collage": "Collages with more than 4 photos",
     "batch": "Editing more than {{count}} photos at once",
-    "batchBg": "Removing backgrounds from many photos at once"
+    "batchBg": "Removing backgrounds from many photos at once",
+    "curves": "Curves and colour-by-colour adjustments"
   },
   "collage": {
     "title": "Photo collage",
@@ -867,7 +894,10 @@
     "bgBatch": "Remove the background of a whole folder of photos",
     "heal": "New Retouch tool: spots and red eyes, plus straightening in Crop",
     "heic": "iPhone photos (HEIC) now open directly",
-    "pdf": "Export as PDF, watermark in batch editing and a 35×45 ID photo crop"
+    "pdf": "Export as PDF, watermark in batch editing and a 35×45 ID photo crop",
+    "curves": "Curves and colour-by-colour (HSL) adjustments in Advanced mode",
+    "textFx": "Text on an arc and gradient text",
+    "copy": "Copy button: paste your picture straight into chats and documents"
   },
   "bg": {
     "title": "Change background",

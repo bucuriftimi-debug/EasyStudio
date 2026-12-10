@@ -29,9 +29,9 @@ export const exportLocked = (longEdge: number): boolean => !isPro() && longEdge 
 
 export const templateLocked = (index: number): boolean => !isPro() && index >= FREE_TEMPLATES
 
-export const proBenefits = (): string[] => ['ai', 'export', 'templates', 'collage', 'batch', 'psd', 'clone', 'future'].map((k) => t(`proBenefits.${k}`))
+export const proBenefits = (): string[] => ['ai', 'export', 'templates', 'collage', 'batch', 'curves', 'psd', 'clone', 'future'].map((k) => t(`proBenefits.${k}`))
 
 /** Highlights of this version for the "What's new" window. */
-export const whatsNew = (): string[] => ['background', 'bgBatch', 'heal', 'heic', 'pdf'].map((k) => t(`news.${k}`))
+export const whatsNew = (): string[] => ['background', 'heal', 'heic', 'curves', 'textFx', 'copy', 'bgBatch', 'pdf'].map((k) => t(`news.${k}`))
 
 export { isPro, requirePro }
